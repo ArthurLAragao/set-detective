@@ -23,6 +23,27 @@ test("inicia a investigação e resolve a primeira missão", async ({ page }) =>
   expect(pageErrors).toEqual([]);
 });
 
+test("bloqueia campos vazios sem descontar pontos", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jogar", exact: true }).click();
+
+  await page.locator("#verify-bottom").click();
+  await expect(page.locator("#feedback")).toContainText(
+    "Preencha todos os campos antes de verificar. Nenhum ponto foi descontado."
+  );
+  await expect(page.locator("#score")).toHaveText("0");
+  await expect(page.locator('[data-region="a"]').first()).toHaveClass(/needs-value/);
+  await expect(page.locator('[data-region="a"]').first()).toHaveAttribute("aria-invalid", "true");
+
+  const answer = { a: 15, ab: 10, b: 8, none: 7, union: 33 };
+  for (const [key, value] of Object.entries(answer)) {
+    await page.locator(`[data-region="${key}"]`).first().fill(String(value));
+  }
+  await page.locator("#verify-bottom").click();
+  await expect(page.locator("#feedback")).toHaveClass(/success/);
+  await expect(page.locator("#score")).toHaveText("300");
+});
+
 test("pausa o relógio ao abrir a ajuda e retoma ao fechar", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Jogar", exact: true }).click();

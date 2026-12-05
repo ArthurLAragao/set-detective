@@ -71,7 +71,7 @@
 
     /** Registra uma verificação de missão; o app decide quando chamar. */
     function recordMissionAttempt(diagnosis, elapsedMs) {
-      if (state.stage !== "mission" || state.resolved) return null;
+      if (state.stage !== "mission" || state.resolved || !diagnosis.valid) return null;
       state.attempts++;
       if (!diagnosis.correct) {
         state.errors++;
@@ -94,7 +94,7 @@
 
     /** Registra a tentativa válida do desafio final. */
     function recordChallengeAttempt(diagnosis) {
-      if (!isChallenge() || state.resolved) return null;
+      if (!isChallenge() || state.resolved || !diagnosis.valid) return null;
       const problem = currentProblem();
       state.attempts++;
       if (diagnosis.correct) {

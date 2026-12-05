@@ -62,6 +62,18 @@
       missing: missing ? ["final"] : [],
       invalid: invalid ? ["final"] : [],
       parsed,
+      entries: [
+        {
+          key: "final",
+          label: "resposta final",
+          raw: value,
+          parsed,
+          expected: problem.question.answer,
+          missing,
+          invalid,
+          correct,
+        },
+      ],
     };
   }
 
@@ -94,15 +106,27 @@
     return `${quantity} ${fields} de revisão: ${problem.labels[first]}. ${integerWarning}${guidanceFor(problem, first)} −30 pontos no valor da missão (mínimo de 100 ao resolver).`;
   }
 
+  /** Mensagem de bloqueio: nenhum campo vazio ou inválido consome tentativa. */
+  function buildValidationMessage(problem, diagnosis) {
+    if (diagnosis.missing.length && diagnosis.invalid.length) {
+      return `Preencha todos os campos antes de verificar. Use apenas números inteiros de 0 a ${problem.universe} nos campos destacados. Nenhum ponto foi descontado.`;
+    }
+    if (diagnosis.missing.length) {
+      return "Preencha todos os campos antes de verificar. Nenhum ponto foi descontado.";
+    }
+    return `Use apenas números inteiros de 0 a ${problem.universe} nos campos destacados. Nenhum ponto foi descontado.`;
+  }
+
   /** Mensagem exibida quando a resposta final do desafio é inválida. */
   function buildChallengeInvalidMessage(problem) {
-    return `Digite um número inteiro de 0 a ${problem.universe} na resposta final. O relógio continua correndo.`;
+    return `Digite um número inteiro de 0 a ${problem.universe} na resposta final. Nenhum ponto foi descontado e o relógio continua correndo.`;
   }
 
   return {
     diagnoseMission,
     diagnoseChallenge,
     buildMissionFeedback,
+    buildValidationMessage,
     buildChallengeInvalidMessage,
     guidanceFor,
   };

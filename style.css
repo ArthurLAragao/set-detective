@@ -918,6 +918,21 @@ main:focus {
   background:#72ebd917;
   color:var(--cyan)
 }
+.region-field input.needs-value,.answer-row input.needs-value,.union-input.needs-value,.final-answer.needs-value {
+  border:2px dashed var(--yellow);
+  background:#f3da7914;
+  color:#f7e6a6;
+  box-shadow:0 0 0 3px #f3da7918
+}
+.region-field input.needs-format,.answer-row input.needs-format,.union-input.needs-format,.final-answer.needs-format {
+  border:2px solid #ffb86b;
+  background:#ffb86b14;
+  color:#ffd5a3;
+  box-shadow:0 0 0 3px #ffb86b14
+}
+.region-field.incorrect .region-short,.answer-row.incorrect label {
+  color:#ffb8bb
+}
 input:disabled {
   opacity:1
 }
