@@ -61,11 +61,12 @@
       resetCase();
     }
 
-    /** Libera a próxima dica e devolve o índice exibido, ou null se não puder. */
-    function useHint() {
+    /** Libera a próxima dica e devolve o novo total revelado, ou null. */
+    function revealHint() {
       if (!state.active || state.finished || state.resolved) return null;
       const problem = currentProblem();
-      if (state.hintCount < problem.hints.length) state.hintCount++;
+      if (state.hintCount >= problem.hints.length) return null;
+      state.hintCount++;
       return state.hintCount;
     }
 
@@ -160,7 +161,7 @@
       isChallenge,
       currentProblem,
       begin,
-      useHint,
+      revealHint,
       recordMissionAttempt,
       recordChallengeAttempt,
       recordChallengeTimeout,

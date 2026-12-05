@@ -21,8 +21,30 @@
     },
   });
 
+  const hintDialog = SD.dialogs.createDialogController({
+    dialog: $("hint-dialog"),
+    onOpen: () => clock.pause(),
+    onClose: () => {
+      if (app.screen === "game" && !session.state.resolved) clock.start();
+    },
+  });
+
   const current = () => session.currentProblem();
   const isChallenge = () => session.isChallenge();
+  const currentCaseValue = () =>
+    isChallenge()
+      ? SD.math.SCORE.challenge
+      : SD.math.missionPoints(session.state.errors, session.state.hintCount);
+
+  function refreshHints() {
+    if (session.state.hintCount > 0) {
+      SD.render.showHints(current(), session.state.hintCount, isChallenge(), currentCaseValue());
+    }
+  }
+
+  function focusHintArea() {
+    requestAnimationFrame(() => $("hint-area").focus({ preventScroll: true }));
+  }
 
   function showScreen(name, remember = false) {
     if (remember && app.screen !== "how" && app.screen !== "theory") {
@@ -42,7 +64,9 @@
 
     scrollToTop();
     focusMain();
-    if (name === "game" && !session.state.resolved && !help.isOpen()) clock.start();
+    if (name === "game" && !session.state.resolved && !help.isOpen() && !hintDialog.isOpen()) {
+      clock.start();
+    }
   }
 
   function prepareCase() {
@@ -94,6 +118,7 @@
     if (result.correct) {
       clock.pause();
       SD.render.renderScore(session.state.score);
+      SD.render.renderCaseValue(currentCaseValue(), false);
       SD.render.lockCase();
       setFeedback(
         `Caso resolvido! +${result.points} pontos. Você encontrou todas as regiões sem repetir ninguém. A explicação está logo abaixo do mapa.`,
@@ -104,6 +129,8 @@
       return;
     }
 
+    SD.render.renderCaseValue(currentCaseValue(), false);
+    refreshHints();
     setFeedback(SD.feedback.buildMissionFeedback(problem, diagnosis), "error");
     SD.render.getVisibleField(diagnosis.wrong[0])?.focus({ preventScroll: true });
   }
@@ -150,9 +177,40 @@
 
   function hint() {
     if (app.screen !== "game" || session.state.resolved) return;
-    const count = session.useHint();
+    const problem = current();
+    if (session.state.hintCount >= problem.hints.length) {
+      SD.render.showHints(problem, session.state.hintCount, isChallenge(), currentCaseValue());
+      focusHintArea();
+      return;
+    }
+
+    const challenge = isChallenge();
+    const before = currentCaseValue();
+    const after = challenge
+      ? SD.math.SCORE.challenge
+      : SD.math.missionPoints(session.state.errors, session.state.hintCount + 1);
+    SD.render.renderHintDialog(problem, {
+      challenge,
+      count: session.state.hintCount + 1,
+      cost: SD.math.SCORE.missionHintPenalty,
+      before,
+      after,
+    });
+    hintDialog.open();
+  }
+
+  function confirmHint() {
+    if (app.screen !== "game" || session.state.resolved) {
+      hintDialog.close();
+      return;
+    }
+    const problem = current();
+    const count = session.revealHint();
+    hintDialog.close();
     if (!count) return;
-    SD.render.showHint(current(), count, isChallenge());
+    SD.render.renderCaseValue(currentCaseValue(), isChallenge());
+    SD.render.showHints(problem, count, isChallenge(), currentCaseValue());
+    focusHintArea();
   }
 
   function results() {
@@ -214,6 +272,12 @@
       case "close-help":
         help.close();
         break;
+      case "confirm-hint":
+        confirmHint();
+        break;
+      case "cancel-hint":
+        hintDialog.close();
+        break;
       default:
         break;
     }
@@ -248,7 +312,12 @@
   });
   window.addEventListener("pagehide", () => clock.pause());
   window.addEventListener("pageshow", () => {
-    if (app.screen === "game" && !help.isOpen() && !session.state.resolved) {
+    if (
+      app.screen === "game" &&
+      !help.isOpen() &&
+      !hintDialog.isOpen() &&
+      !session.state.resolved
+    ) {
       clock.start();
     }
   });

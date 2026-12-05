@@ -44,6 +44,45 @@ test("bloqueia campos vazios sem descontar pontos", async ({ page }) => {
   await expect(page.locator("#score")).toHaveText("300");
 });
 
+test("confirma o custo da dica e permite reler sem cobrar de novo", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jogar", exact: true }).click();
+  await expect(page.locator("#case-value")).toHaveText("300");
+
+  await page.locator("#hint-bottom").click();
+  await expect(page.locator("#hint-dialog")).toBeVisible();
+  await expect(page.locator("#hint-dialog-cost")).toContainText("−20 pts");
+  await expect(page.locator("#hint-dialog-cost")).toContainText("300 → 280");
+  await page.getByRole("button", { name: "Agora não" }).click();
+  await expect(page.locator("#hint-dialog")).not.toBeVisible();
+  await expect(page.locator("#hint-area")).toBeHidden();
+  await expect(page.locator("#case-value")).toHaveText("300");
+
+  for (let index = 1; index <= 4; index++) {
+    await page.locator("#hint-bottom").click();
+    await expect(page.locator("#hint-dialog")).toBeVisible();
+    await page.locator("#confirm-hint").click();
+    await expect(page.locator("#hint-dialog")).not.toBeVisible();
+    await expect(page.locator("#hint-area")).toContainText(`Dicas liberadas · ${index} de 4`);
+  }
+  await expect(page.locator("#case-value")).toHaveText("220");
+
+  await page.locator("#hint-bottom").click();
+  await expect(page.locator("#hint-dialog")).not.toBeVisible();
+  await expect(page.locator("#hint-area")).toContainText("Dicas liberadas · 4 de 4");
+  await expect(page.locator("#hint-area")).toContainText(
+    "Reler dicas já liberadas não custa pontos."
+  );
+
+  const answer = { a: 15, ab: 10, b: 8, none: 7, union: 33 };
+  for (const [key, value] of Object.entries(answer)) {
+    await page.locator(`[data-region="${key}"]`).first().fill(String(value));
+  }
+  await page.locator("#verify-bottom").click();
+  await expect(page.locator("#feedback")).toHaveClass(/success/);
+  await expect(page.locator("#score")).toHaveText("220");
+});
+
 test("pausa o relógio ao abrir a ajuda e retoma ao fechar", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Jogar", exact: true }).click();

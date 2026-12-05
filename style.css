@@ -652,6 +652,9 @@ main:focus {
   font:11px "Segoe UI",sans-serif;
   color:var(--muted)
 }
+.case-value-stat strong {
+  color:var(--cyan)
+}
 .timer-stat strong {
   color:var(--yellow)
 }
@@ -1077,6 +1080,40 @@ input:disabled {
   letter-spacing:.08em;
   margin-bottom:5px
 }
+.hint-list {
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin:10px 0
+}
+.hint-list li {
+  display:grid;
+  grid-template-columns:24px 1fr;
+  gap:8px;
+  align-items:start
+}
+.hint-list li>span {
+  color:var(--yellow);
+  border:1px solid #f3da7940;
+  border-radius:50%;
+  width:22px;
+  height:22px;
+  display:grid;
+  place-items:center;
+  font-size:8px
+}
+.hint-list p {
+  margin:2px 0 0;
+  font-size:11px;
+  color:#e6dba9;
+  line-height:1.7
+}
+.hint-reread {
+  margin:8px 0 0;
+  font-size:9px;
+  color:#9cacbf
+}
 .game-bottom {
   display:flex;
   justify-content:space-between;
@@ -1318,6 +1355,40 @@ dialog p {
 }
 dialog h2 {
   font-size:27px
+}
+.hint-cost {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 12px;
+  margin:18px 0 4px;
+  padding:14px 16px;
+  border:1px solid #f3da7940;
+  border-radius:10px;
+  background:#f3da7908
+}
+.hint-cost span {
+  font-size:9px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted)
+}
+.hint-cost strong {
+  font-family:Consolas,monospace;
+  font-size:23px;
+  color:var(--yellow)
+}
+.hint-cost small {
+  width:100%;
+  color:#d6c88d;
+  font-size:11px
+}
+.dialog-actions {
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  margin-top:20px
 }
 .skip-link {
   position:fixed;
