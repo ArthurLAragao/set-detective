@@ -10,3 +10,6 @@ Desktop.ini
 *.log
 .vscode/
 .idea/
+playwright-report/
+test-results/
+coverage/
