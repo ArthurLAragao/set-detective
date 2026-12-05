@@ -23,6 +23,29 @@ test("inicia a investigação e resolve a primeira missão", async ({ page }) =>
   expect(pageErrors).toEqual([]);
 });
 
+test("explica o erro por categoria sem revelar o gabarito", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jogar", exact: true }).click();
+
+  const values = { a: 14, ab: 10, b: 8, none: 7, union: 33 };
+  for (const [key, value] of Object.entries(values)) {
+    await page.locator(`[data-region="${key}"]`).first().fill(String(value));
+  }
+  await page.locator("#verify-bottom").click();
+  const feedback = page.locator("#feedback");
+  await expect(feedback).toHaveClass(/error/);
+  await expect(feedback).toContainText("regiões de um só conjunto");
+  await expect(feedback).not.toContainText("A resposta correta");
+  await expect(feedback).not.toContainText("15");
+  await expect(page.locator("#case-value")).toHaveText("270");
+  await expect(page.locator("#score")).toHaveText("0");
+
+  await page.locator('[data-region="a"]').first().fill("15");
+  await page.locator("#verify-bottom").click();
+  await expect(feedback).toHaveClass(/success/);
+  await expect(page.locator("#score")).toHaveText("270");
+});
+
 test("bloqueia campos vazios sem descontar pontos", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Jogar", exact: true }).click();
