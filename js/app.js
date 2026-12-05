@@ -96,10 +96,7 @@
     SD.render.renderTimer(clock.getSnapshot());
     SD.render.lockCase();
     SD.render.renderScore(session.state.score);
-    setFeedback(
-      `Tempo esgotado. A resposta correta é ${problem.question.answer}. Veja como chegar a ela na explicação abaixo.`,
-      "error"
-    );
+    setFeedback(SD.feedback.buildChallengeFeedback({ timedOut: true }), "error");
     SD.render.showExplanation(problem, session.state.stage, "Toda pista ensina alguma coisa.");
   }
 
@@ -150,9 +147,7 @@
     SD.render.lockCase();
     SD.render.renderScore(session.state.score);
     setFeedback(
-      diagnosis.correct
-        ? "Dedução correta! +100 pontos. Confira a explicação e avance para o próximo caso."
-        : `Essa dedução não fechou. A resposta correta é ${problem.question.answer}. Veja como chegar a ela na explicação abaixo.`,
+      SD.feedback.buildChallengeFeedback({ correct: diagnosis.correct }),
       diagnosis.correct ? "success" : "error"
     );
     SD.render.showExplanation(

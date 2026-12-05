@@ -16,6 +16,30 @@
 
   const isBlank = (value) => String(value ?? "").trim() === "";
 
+  /** Agrupa uma região pela ideia matemática que ela exige. */
+  function categoryFor(key, count = 3) {
+    if (key === "none") return "outside";
+    if (key === "union") return "union";
+    if (key === "abc") return "triple";
+    if (["ab", "ac", "bc"].includes(key)) return count === 2 ? "pair2" : "pair";
+    if (key === "final") return "final";
+    return "exclusive";
+  }
+
+  const GUIDANCE = {
+    outside:
+      "Quem fica fora dos círculos é o universo menos a união. Confira a união antes de preencher esta região.",
+    union:
+      "Para a união, some os totais dos conjuntos e desconte as interseções contadas mais de uma vez.",
+    triple:
+      "O centro representa quem pertence aos três grupos e precisa ser contado uma única vez.",
+    pair: "As pistas de pares incluem quem está nos três. Subtraia a interseção tripla antes de preencher as regiões de par.",
+    pair2:
+      "A pista de interseção já informa quantas pessoas estão nos dois grupos; use-a para separar as regiões exclusivas.",
+    exclusive:
+      "Nas regiões de um só conjunto, retire do total do conjunto todas as interseções que já foram contadas.",
+  };
+
   /** Classifica cada campo da missão e aponta os que precisam de revisão. */
   function diagnoseMission(problem, values) {
     const keys = [...keysFor(problem.count), "union"];
@@ -26,6 +50,7 @@
       return {
         key,
         label: problem.labels[key],
+        category: categoryFor(key, problem.count),
         raw,
         parsed,
         expected,
@@ -66,6 +91,7 @@
         {
           key: "final",
           label: "resposta final",
+          category: "final",
           raw: value,
           parsed,
           expected: problem.question.answer,
@@ -78,21 +104,7 @@
   }
 
   function guidanceFor(problem, key) {
-    if (key === "none") {
-      return "Fora dos círculos: universo menos a união.";
-    }
-    if (key === "union") {
-      return "Na união, corrija as interseções contadas mais de uma vez.";
-    }
-    if (key === "abc") {
-      return "O centro é a quantidade de pessoas que pertencem aos três grupos.";
-    }
-    if (["ab", "ac", "bc"].includes(key)) {
-      return problem.count === 3
-        ? "A pista do par inclui os três: desconte a interseção tripla."
-        : "A pista informa diretamente quantas pessoas pertencem aos dois grupos.";
-    }
-    return "Para achar quem está em um só grupo, retire as regiões compartilhadas do total desse grupo.";
+    return GUIDANCE[categoryFor(key, problem.count)];
   }
 
   /** Mensagem exibida após uma verificação incorreta de missão. */
@@ -100,10 +112,26 @@
     const first = diagnosis.wrong[0];
     const quantity = diagnosis.wrong.length;
     const fields = quantity === 1 ? "campo precisa" : "campos precisam";
+    const wrongEntries = diagnosis.entries.filter((entry) => diagnosis.wrong.includes(entry.key));
+    const manyCategories = new Set(wrongEntries.map((entry) => entry.category)).size > 1;
+    const extra = manyCategories
+      ? " Há mais de um tipo de região para revisar; aplique a mesma lógica aos outros campos."
+      : "";
     const integerWarning = diagnosis.valid
       ? ""
       : `Use apenas números inteiros de 0 a ${problem.universe}. `;
-    return `${quantity} ${fields} de revisão: ${problem.labels[first]}. ${integerWarning}${guidanceFor(problem, first)} −30 pontos no valor da missão (mínimo de 100 ao resolver).`;
+    return `${quantity} ${fields} de revisão: ${problem.labels[first]}. ${integerWarning}${guidanceFor(problem, first)}${extra} Cada verificação incorreta reduz 30 pontos do valor final (mínimo de 100).`;
+  }
+
+  /** Feedback imediato do desafio, sem revelar a resposta correta. */
+  function buildChallengeFeedback({ correct = false, timedOut = false } = {}) {
+    if (correct) {
+      return "Dedução correta! +100 pontos. Confira a explicação e avance para o próximo caso.";
+    }
+    if (timedOut) {
+      return "Tempo esgotado. Confira a explicação abaixo para revisar a pergunta e o raciocínio; cada pista ensina uma estratégia.";
+    }
+    return "Essa dedução não fechou. Confira a explicação abaixo para comparar seu raciocínio com a inclusão-exclusão e descobrir onde a contagem se repetiu.";
   }
 
   /** Mensagem de bloqueio: nenhum campo vazio ou inválido consome tentativa. */
@@ -125,7 +153,9 @@
   return {
     diagnoseMission,
     diagnoseChallenge,
+    categoryFor,
     buildMissionFeedback,
+    buildChallengeFeedback,
     buildValidationMessage,
     buildChallengeInvalidMessage,
     guidanceFor,

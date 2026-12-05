@@ -216,8 +216,24 @@ test("diagnostica campos vazios, inválidos e incorretos sem revelar o gabarito"
 
   const message = feedback.buildMissionFeedback(mission, invalid);
   assert.match(message, /números inteiros/);
-  assert.match(message, /−30 pontos/);
+  assert.match(message, /30 pontos/);
   assert.equal(message.includes(String(mission.solution.union)), false);
+  assert.equal(message.includes("A resposta correta"), false);
+
+  const wrongExclusive = feedback.diagnoseMission(mission, { ...correct, a: "14" });
+  assert.match(feedback.buildMissionFeedback(mission, wrongExclusive), /regiões de um só conjunto/);
+  assert.equal(feedback.buildMissionFeedback(mission, wrongExclusive).includes("15"), false);
+
+  const wrongPair = feedback.diagnoseMission(mission, { ...correct, ab: "9" });
+  assert.equal(wrongPair.entries.find((entry) => entry.key === "ab").category, "pair2");
+  assert.match(feedback.buildMissionFeedback(mission, wrongPair), /pista de interseção/);
+
+  const wrongNone = feedback.diagnoseMission(mission, { ...correct, none: "8" });
+  assert.match(feedback.buildMissionFeedback(mission, wrongNone), /fora dos círculos/);
+
+  const wrongUnion = feedback.diagnoseMission(mission, { ...correct, union: "30" });
+  assert.match(feedback.buildMissionFeedback(mission, wrongUnion), /Para a união/);
+  assert.match(feedback.buildMissionFeedback(mission, wrongUnion), /mais de um tipo|interseções/);
 
   assert.match(
     feedback.buildValidationMessage(mission, empty),
@@ -230,7 +246,17 @@ test("diagnostica campos vazios, inválidos e incorretos sem revelar o gabarito"
   const challenge = { universe: mission.universe, question: { answer: 10 } };
   assert.equal(feedback.diagnoseChallenge(challenge, "").missing[0], "final");
   assert.equal(feedback.diagnoseChallenge(challenge, "x").invalid[0], "final");
+  assert.equal(feedback.diagnoseChallenge(challenge, "10").entries[0].category, "final");
   assert.match(feedback.buildChallengeInvalidMessage(challenge), /relógio continua/);
+
+  const wrongChallenge = feedback.buildChallengeFeedback({});
+  assert.match(wrongChallenge, /inclusão-exclusão/);
+  assert.equal(wrongChallenge.includes("A resposta correta"), false);
+  assert.equal(wrongChallenge.includes("Resposta:"), false);
+  const timedOutChallenge = feedback.buildChallengeFeedback({ timedOut: true });
+  assert.match(timedOutChallenge, /Tempo esgotado/);
+  assert.equal(timedOutChallenge.includes("A resposta correta"), false);
+  assert.match(feedback.buildChallengeFeedback({ correct: true }), /\+100 pontos/);
 });
 
 test("formata cronômetro e contagem regressiva", () => {
