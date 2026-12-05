@@ -10,6 +10,7 @@
 
   const clock = SD.clock.createClock({
     onTick: (snapshot) => SD.render.renderTimer(snapshot),
+    onWarning: () => SD.render.announceTimeWarning(),
     onExpire: () => handleTimeout(),
   });
 
@@ -72,11 +73,10 @@
   function prepareCase() {
     app.values = {};
     const challenge = isChallenge();
-    clock.reset({
-      mode: challenge ? "down" : "up",
-      duration: challenge ? SD.math.TIMING.challengeDurationMs : 0,
-    });
-    SD.render.renderCase(current(), session.state, challenge);
+    const problem = current();
+    const duration = challenge ? SD.math.challengeDurationMsFor(problem.count) : 0;
+    clock.reset({ mode: challenge ? "down" : "up", duration });
+    SD.render.renderCase(problem, session.state, challenge, duration);
     SD.render.renderTimer(clock.getSnapshot());
   }
 

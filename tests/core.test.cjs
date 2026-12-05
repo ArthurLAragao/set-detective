@@ -89,6 +89,13 @@ test("calcula a pontuação da missão com piso de 100", () => {
   assert.equal(math.missionPoints(99, 99), 100);
 });
 
+test("define 60s para dois conjuntos e 90s para três no desafio", () => {
+  assert.equal(math.TIMING.missionDurationMs, 0);
+  assert.equal(math.challengeDurationMsFor(2), 60000);
+  assert.equal(math.challengeDurationMsFor(3), 90000);
+  assert.equal(time.formatCountdown(math.challengeDurationMsFor(3)), "01:30");
+});
+
 test("parseia somente inteiros não negativos dentro do universo", () => {
   assert.equal(math.parseAnswer(" 7 ", 10), 7);
   assert.equal(math.parseAnswer("0", 10), 0);
