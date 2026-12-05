@@ -4,6 +4,7 @@
 
   const SD = (root.SD = root.SD || {});
   const { REGIONS, keysFor, SCORE } = SD.math;
+  const { formatCountdown } = SD.time;
   const { $, escapeHTML, formatNumber, prefersReducedMotion } = SD.dom;
 
   let celebrationTimer = null;
@@ -67,7 +68,7 @@
       : `<div class="union-row"><label for="diagram-union">${escapeHTML(problem.labels.union)}<small>Total da união ${three ? "A ∪ B ∪ C" : "A ∪ B"}</small></label>${inputMarkup(problem, "union", "diagram")}</div>`;
   }
 
-  function renderCase(problem, sessionState, challenge) {
+  function renderCase(problem, sessionState, challenge, durationMs = 0) {
     $("mission-kicker").textContent = challenge
       ? `DESAFIO FINAL / CASO ${sessionState.challenge + 1} DE 5`
       : `DOSSIÊ ${String(sessionState.mission + 1).padStart(2, "0")} / 03`;
@@ -75,12 +76,17 @@
     $("score").textContent = sessionState.score;
     renderCaseValue(challenge ? SCORE.challenge : SCORE.missionBase, challenge);
     $("timer-label").textContent = challenge ? "TEMPO RESTANTE" : "TEMPO DE CASO";
-    $("timer").textContent = challenge ? "01:00" : "00:00";
+    $("timer").textContent = challenge ? formatCountdown(durationMs) : "00:00";
     $("timer").setAttribute(
       "aria-label",
-      challenge ? "Tempo restante nesta questão" : "Tempo decorrido nesta missão"
+      challenge
+        ? `Tempo restante nesta questão: ${durationMs / 1000} segundos`
+        : "Tempo decorrido nesta missão"
     );
+    $("timer-announcement").textContent = "";
     document.querySelector(".timer-stat").classList.remove("urgent");
+    $("timer-bar").hidden = true;
+    $("timer-progress").style.width = "0%";
     renderMissionTrack(sessionState.stage, sessionState.mission);
 
     $("story-title").textContent = problem.storyTitle;
@@ -106,7 +112,7 @@
           .join("");
     $("challenge-question").hidden = !challenge;
     $("challenge-question").innerHTML = challenge
-      ? `<label for="final-answer">${escapeHTML(problem.question.text)}</label><input id="final-answer" class="final-answer" data-region="final" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Sua resposta" aria-invalid="false" aria-describedby="final-answer-help feedback"><small id="final-answer-help">Uma tentativa · 100 pontos · ${problem.universe} pessoas no universo</small>`
+      ? `<label for="final-answer">${escapeHTML(problem.question.text)}</label><input id="final-answer" class="final-answer" data-region="final" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Sua resposta" aria-invalid="false" aria-describedby="final-answer-help feedback"><small id="final-answer-help">Uma tentativa · 100 pontos · ${problem.universe} pessoas no universo · ${durationMs / 1000} segundos</small>`
       : "";
 
     $("feedback").className = "feedback";
@@ -188,6 +194,13 @@
   function renderTimer(snapshot) {
     $("timer").textContent = snapshot.display;
     document.querySelector(".timer-stat").classList.toggle("urgent", snapshot.urgent);
+    const bar = $("timer-bar");
+    bar.hidden = snapshot.mode !== "down";
+    $("timer-progress").style.width = `${Math.max(0, Math.min(100, snapshot.progress * 100))}%`;
+  }
+
+  function announceTimeWarning() {
+    $("timer-announcement").textContent = "Atenção: restam 10 segundos neste caso.";
   }
 
   function lockCase() {
@@ -307,6 +320,7 @@
     renderScore,
     renderCaseValue,
     renderTimer,
+    announceTimeWarning,
     syncInput,
     markFields,
     markValidation,

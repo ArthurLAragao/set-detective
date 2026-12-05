@@ -35,10 +35,16 @@
 
   const TIMING = Object.freeze({
     missionDurationMs: 0,
-    challengeDurationMs: 60000,
+    challengeTwoSetDurationMs: 60000,
+    challengeThreeSetDurationMs: 90000,
     warningMs: 10000,
     tickIntervalMs: 200,
   });
+
+  /** Casos de dois conjuntos mantêm 60s; os de três recebem 90s. */
+  function challengeDurationMsFor(count) {
+    return count === 3 ? TIMING.challengeThreeSetDurationMs : TIMING.challengeTwoSetDurationMs;
+  }
 
   const sum = (values) => values.reduce((total, value) => total + value, 0);
 
@@ -110,5 +116,15 @@
       SCORE.missionBase - errors * SCORE.missionErrorPenalty - hints * SCORE.missionHintPenalty
     );
 
-  return { REGIONS, SCORE, TIMING, keysFor, derive, parseAnswer, assess, missionPoints };
+  return {
+    REGIONS,
+    SCORE,
+    TIMING,
+    challengeDurationMsFor,
+    keysFor,
+    derive,
+    parseAnswer,
+    assess,
+    missionPoints,
+  };
 });
