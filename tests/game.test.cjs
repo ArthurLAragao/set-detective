@@ -34,8 +34,8 @@ test("session conduz missões, dicas, pontuação e desafio até o resultado", (
   assert.equal(session.advance().done, false);
   assert.equal(session.state.mission, 0);
 
-  assert.equal(session.useHint(), 1);
-  assert.equal(session.useHint(), 2);
+  assert.equal(session.revealHint(), 1);
+  assert.equal(session.revealHint(), 2);
   assert.equal(session.state.hintCount, 2);
 
   const wrong = session.recordMissionAttempt({ valid: true, correct: false }, 1000);
@@ -98,6 +98,20 @@ test("session conduz missões, dicas, pontuação e desafio até o resultado", (
   assert.equal(summary.challenges.length, 5);
 });
 
+test("session revela dicas apenas sob demanda e para no último índice", () => {
+  const session = newSession();
+  session.begin();
+  const total = session.currentProblem().hints.length;
+  for (let index = 1; index <= total; index++) {
+    assert.equal(session.revealHint(), index);
+  }
+  assert.equal(session.revealHint(), null);
+  assert.equal(session.state.hintCount, total);
+  session.recordMissionAttempt({ valid: true, correct: true }, 0);
+  assert.equal(session.state.completedMissions[0].hints, total);
+  assert.equal(session.state.score, 300 - total * 20);
+});
+
 test("session impede ações depois de resolver o caso e calcula piso de pontos", () => {
   const session = newSession();
   session.begin();
@@ -106,7 +120,7 @@ test("session impede ações depois de resolver o caso e calcula piso de pontos"
   assert.equal(session.state.errors, 0);
   session.recordMissionAttempt({ valid: true, correct: true }, 0);
   assert.equal(session.state.score, 300);
-  assert.equal(session.useHint(), null);
+  assert.equal(session.revealHint(), null);
   assert.equal(session.recordMissionAttempt({ valid: true, correct: true }, 0), null);
   session.advance();
 

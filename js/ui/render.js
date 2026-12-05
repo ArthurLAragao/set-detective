@@ -3,7 +3,7 @@
   "use strict";
 
   const SD = (root.SD = root.SD || {});
-  const { REGIONS, keysFor } = SD.math;
+  const { REGIONS, keysFor, SCORE } = SD.math;
   const { $, escapeHTML, formatNumber, prefersReducedMotion } = SD.dom;
 
   let celebrationTimer = null;
@@ -73,6 +73,7 @@
       : `DOSSIÊ ${String(sessionState.mission + 1).padStart(2, "0")} / 03`;
     $("case-title").textContent = problem.title;
     $("score").textContent = sessionState.score;
+    renderCaseValue(challenge ? SCORE.challenge : SCORE.missionBase, challenge);
     $("timer-label").textContent = challenge ? "TEMPO RESTANTE" : "TEMPO DE CASO";
     $("timer").textContent = challenge ? "01:00" : "00:00";
     $("timer").setAttribute(
@@ -179,6 +180,11 @@
     $("score").textContent = score;
   }
 
+  function renderCaseValue(value, challenge) {
+    $("case-value-label").textContent = challenge ? "VALOR DA QUESTÃO" : "VALOR DO CASO";
+    $("case-value").textContent = value;
+  }
+
   function renderTimer(snapshot) {
     $("timer").textContent = snapshot.display;
     document.querySelector(".timer-stat").classList.toggle("urgent", snapshot.urgent);
@@ -200,11 +206,42 @@
     return [...fields].find((field) => !field.disabled && field.offsetParent !== null) || null;
   }
 
-  function showHint(problem, hintCount, challenge) {
+  function showHints(problem, hintCount, challenge, caseValue) {
     const area = $("hint-area");
+    if (hintCount <= 0) {
+      area.hidden = true;
+      area.innerHTML = "";
+      return;
+    }
     area.hidden = false;
-    const cost = challenge ? " · sem desconto" : " · −20 pontos por dica nova";
-    area.innerHTML = `<strong>Dica ${hintCount} de ${problem.hints.length}${cost}</strong>${escapeHTML(problem.hints[hintCount - 1])}`;
+    const footer = challenge
+      ? "Dicas gratuitas no desafio final. Reler não altera a pontuação."
+      : `Valor atual da missão: ${caseValue} pts. Reler dicas já liberadas não custa pontos.`;
+    area.innerHTML = `<strong>Dicas liberadas · ${hintCount} de ${problem.hints.length}</strong><ol class="hint-list">${problem.hints
+      .slice(0, hintCount)
+      .map(
+        (hint, index) =>
+          `<li><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHTML(hint)}</p></li>`
+      )
+      .join("")}</ol><p class="hint-reread">${footer}</p>`;
+  }
+
+  function renderHintDialog(problem, { challenge, count, cost, before, after }) {
+    $("hint-dialog-title").textContent = challenge
+      ? "Revelar dica gratuita?"
+      : "Revelar mais uma dica?";
+    $("hint-dialog-message").textContent = challenge
+      ? `A dica ${count} de ${problem.hints.length} ajuda a interpretar a pergunta. No desafio final, ela não desconta pontos.`
+      : `A dica ${count} de ${problem.hints.length} reduz o valor desta missão. Dicas já liberadas podem ser relidas sem custo.`;
+    const valueText =
+      challenge || after === before
+        ? `Valor atual${challenge ? " da questão" : " do caso"}: ${before} pts${challenge ? "" : ` (mínimo de ${SCORE.missionMinimum})`}`
+        : `Valor do caso: ${before} → ${after} pts`;
+    $("hint-dialog-cost").innerHTML =
+      `<span>Custo desta dica</span><strong>${challenge ? "0 pts" : `−${cost} pts`}</strong><small>${valueText}</small>`;
+    $("confirm-hint").innerHTML = challenge
+      ? 'Revelar dica grátis <span aria-hidden="true">✧</span>'
+      : `Revelar dica <span aria-hidden="true">−${cost}</span>`;
   }
 
   function formulaFor(problem) {
@@ -268,13 +305,15 @@
     renderTheory,
     renderResults,
     renderScore,
+    renderCaseValue,
     renderTimer,
     syncInput,
     markFields,
     markValidation,
     lockCase,
     getVisibleField,
-    showHint,
+    showHints,
+    renderHintDialog,
     showExplanation,
     celebrate,
   };
