@@ -81,6 +81,13 @@
 
   function verifyMission(problem) {
     const diagnosis = SD.feedback.diagnoseMission(problem, app.values);
+    if (!diagnosis.valid) {
+      const first = SD.render.markValidation(diagnosis);
+      setFeedback(SD.feedback.buildValidationMessage(problem, diagnosis), "error");
+      SD.render.getVisibleField(first)?.focus({ preventScroll: true });
+      return;
+    }
+
     const result = session.recordMissionAttempt(diagnosis, clock.getElapsedMs());
     SD.render.markFields(diagnosis.wrong, [...SD.math.keysFor(problem.count), "union"]);
 
@@ -104,9 +111,9 @@
   function verifyChallenge(problem) {
     const diagnosis = SD.feedback.diagnoseChallenge(problem, app.values.final);
     if (!diagnosis.valid) {
-      SD.render.markFields(["final"], ["final"]);
+      const first = SD.render.markValidation(diagnosis);
       setFeedback(SD.feedback.buildChallengeInvalidMessage(problem), "error");
-      SD.render.getVisibleField("final")?.focus({ preventScroll: true });
+      SD.render.getVisibleField(first)?.focus({ preventScroll: true });
       return;
     }
 

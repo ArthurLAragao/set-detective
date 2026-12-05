@@ -38,12 +38,12 @@ test("session conduz missões, dicas, pontuação e desafio até o resultado", (
   assert.equal(session.useHint(), 2);
   assert.equal(session.state.hintCount, 2);
 
-  const wrong = session.recordMissionAttempt({ correct: false }, 1000);
+  const wrong = session.recordMissionAttempt({ valid: true, correct: false }, 1000);
   assert.deepEqual(wrong, { correct: false });
   assert.equal(session.state.errors, 1);
   assert.equal(session.state.attempts, 1);
 
-  const resolved = session.recordMissionAttempt({ correct: true }, 5000);
+  const resolved = session.recordMissionAttempt({ valid: true, correct: true }, 5000);
   assert.equal(resolved.points, 230);
   assert.equal(session.state.score, 230);
   assert.equal(session.state.resolved, true);
@@ -55,26 +55,26 @@ test("session conduz missões, dicas, pontuação e desafio até o resultado", (
   assert.equal(session.state.mission, 1);
   assert.equal(session.state.resolved, false);
   assert.equal(session.state.hintCount, 0);
-  session.recordMissionAttempt({ correct: true }, 2000);
+  session.recordMissionAttempt({ valid: true, correct: true }, 2000);
 
   session.advance();
   assert.equal(session.state.mission, 2);
-  session.recordMissionAttempt({ correct: true }, 1000);
+  session.recordMissionAttempt({ valid: true, correct: true }, 1000);
 
   session.advance();
   assert.equal(session.state.stage, "challenge");
   assert.equal(session.state.challenge, 0);
   assert.equal(session.state.challenges.length, 5);
 
-  session.recordChallengeAttempt({ correct: true });
+  session.recordChallengeAttempt({ valid: true, correct: true });
   session.advance();
   session.recordChallengeTimeout();
   session.advance();
-  session.recordChallengeAttempt({ correct: true });
+  session.recordChallengeAttempt({ valid: true, correct: true });
   session.advance();
-  session.recordChallengeAttempt({ correct: true });
+  session.recordChallengeAttempt({ valid: true, correct: true });
   session.advance();
-  session.recordChallengeAttempt({ correct: true });
+  session.recordChallengeAttempt({ valid: true, correct: true });
   const transition = session.advance();
   assert.equal(transition.done, true);
   assert.equal(session.state.finished, true);
@@ -101,14 +101,18 @@ test("session conduz missões, dicas, pontuação e desafio até o resultado", (
 test("session impede ações depois de resolver o caso e calcula piso de pontos", () => {
   const session = newSession();
   session.begin();
-  session.recordMissionAttempt({ correct: true }, 0);
+  assert.equal(session.recordMissionAttempt({ valid: false, correct: false }, 0), null);
+  assert.equal(session.state.attempts, 0);
+  assert.equal(session.state.errors, 0);
+  session.recordMissionAttempt({ valid: true, correct: true }, 0);
   assert.equal(session.state.score, 300);
   assert.equal(session.useHint(), null);
-  assert.equal(session.recordMissionAttempt({ correct: true }, 0), null);
+  assert.equal(session.recordMissionAttempt({ valid: true, correct: true }, 0), null);
   session.advance();
 
-  for (let index = 0; index < 99; index++) session.recordMissionAttempt({ correct: false }, 0);
-  const result = session.recordMissionAttempt({ correct: true }, 0);
+  for (let index = 0; index < 99; index++)
+    session.recordMissionAttempt({ valid: true, correct: false }, 0);
+  const result = session.recordMissionAttempt({ valid: true, correct: true }, 0);
   assert.equal(result.points, 100);
 });
 

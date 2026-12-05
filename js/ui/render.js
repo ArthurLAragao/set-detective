@@ -127,14 +127,20 @@
       : "Toda pessoa conta. Uma vez só.";
   }
 
+  const FIELD_STATES = ["correct", "incorrect", "needs-value", "needs-format"];
+
+  function resetFieldState(field) {
+    field.setAttribute("aria-invalid", "false");
+    field.classList.remove(...FIELD_STATES);
+    field.closest(".region-field, .answer-row")?.classList.remove(...FIELD_STATES);
+  }
+
   function syncInput(input, values) {
     const key = input.dataset.region;
     values[key] = input.value;
     document.querySelectorAll(`[data-region="${key}"]`).forEach((field) => {
       if (field !== input) field.value = input.value;
-      field.setAttribute("aria-invalid", "false");
-      field.classList.remove("correct");
-      field.closest(".region-field, .answer-row")?.classList.remove("correct");
+      resetFieldState(field);
     });
   }
 
@@ -142,11 +148,31 @@
     keys.forEach((key) => {
       document.querySelectorAll(`[data-region="${key}"]`).forEach((input) => {
         const incorrect = wrong.includes(key);
+        input.classList.remove("needs-value", "needs-format");
         input.setAttribute("aria-invalid", String(incorrect));
         input.classList.toggle("correct", !incorrect);
-        input.closest(".region-field, .answer-row")?.classList.toggle("correct", !incorrect);
+        input.classList.toggle("incorrect", incorrect);
+        const row = input.closest(".region-field, .answer-row");
+        row?.classList.remove("needs-value", "needs-format");
+        row?.classList.toggle("correct", !incorrect);
+        row?.classList.toggle("incorrect", incorrect);
       });
     });
+  }
+
+  /** Destaca campos vazios ou mal formatados e devolve a chave do primeiro. */
+  function markValidation(diagnosis) {
+    document.querySelectorAll("#game-screen input[data-region]").forEach(resetFieldState);
+    const blockers = (diagnosis.entries || []).filter((entry) => entry.missing || entry.invalid);
+    blockers.forEach((entry) => {
+      const stateClass = entry.missing ? "needs-value" : "needs-format";
+      document.querySelectorAll(`[data-region="${entry.key}"]`).forEach((input) => {
+        input.setAttribute("aria-invalid", "true");
+        input.classList.add(stateClass);
+        input.closest(".region-field, .answer-row")?.classList.add(stateClass);
+      });
+    });
+    return blockers[0]?.key || null;
   }
 
   function renderScore(score) {
@@ -245,6 +271,7 @@
     renderTimer,
     syncInput,
     markFields,
+    markValidation,
     lockCase,
     getVisibleField,
     showHint,

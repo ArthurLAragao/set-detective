@@ -219,6 +219,14 @@ test("diagnostica campos vazios, inválidos e incorretos sem revelar o gabarito"
   assert.match(message, /−30 pontos/);
   assert.equal(message.includes(String(mission.solution.union)), false);
 
+  assert.match(
+    feedback.buildValidationMessage(mission, empty),
+    /^Preencha todos os campos antes de verificar\. Nenhum ponto foi descontado\.$/
+  );
+  assert.match(feedback.buildValidationMessage(mission, invalid), /Nenhum ponto foi descontado/);
+  const both = feedback.diagnoseMission(mission, { ...correct, a: "", union: "x" });
+  assert.match(feedback.buildValidationMessage(mission, both), /números inteiros/);
+
   const challenge = { universe: mission.universe, question: { answer: 10 } };
   assert.equal(feedback.diagnoseChallenge(challenge, "").missing[0], "final");
   assert.equal(feedback.diagnoseChallenge(challenge, "x").invalid[0], "final");
