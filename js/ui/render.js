@@ -1,0 +1,254 @@
+/** Renderização das telas do jogo a partir de problemas e do estado da sessão. */
+(function (root) {
+  "use strict";
+
+  const SD = (root.SD = root.SD || {});
+  const { REGIONS, keysFor } = SD.math;
+  const { $, escapeHTML, formatNumber, prefersReducedMotion } = SD.dom;
+
+  let celebrationTimer = null;
+
+  function inputMarkup(problem, key, idPrefix = "side") {
+    const location = idPrefix === "diagram" ? " no diagrama" : " no painel";
+    const extraClass = key === "union" ? "union-input" : "";
+    return `<input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" id="${idPrefix}-${key}" data-region="${key}" class="${extraClass}" aria-label="${escapeHTML(problem.labels[key])}${location}" placeholder="?" aria-invalid="false" aria-describedby="feedback">`;
+  }
+
+  function renderMissionTrack(stage, missionIndex) {
+    const active = stage === "challenge" ? 3 : missionIndex;
+    const titles = ["Clube Escolar", "Redes Sociais", "Festa de Lançamento", "Desafio final"];
+    $("mission-track").innerHTML = titles
+      .map(
+        (title, index) =>
+          `<li class="${index === active ? "active" : index < active ? "done" : ""}" ${index === active ? 'aria-current="step"' : ""}><span>${index < active ? "✓" : String(index + 1).padStart(2, "0")}</span>${title}</li>`
+      )
+      .join("");
+  }
+
+  function renderVenn(problem, challenge) {
+    const three = problem.count === 3;
+    const venn = $("venn");
+    venn.classList.toggle("three", three);
+    const height = three ? 450 : 400;
+    const circles = three
+      ? [
+          [206, 159, 125, "#72ebd9"],
+          [334, 159, 125, "#b0b5ff"],
+          [270, 269, 125, "#f3da79"],
+        ]
+      : [
+          [185, 190, 132, "#72ebd9"],
+          [355, 190, 132, "#b0b5ff"],
+        ];
+
+    venn.innerHTML = `<svg viewBox="0 0 540 ${height}" aria-hidden="true"><rect x="14" y="14" width="512" height="${height - 28}" rx="15" fill="#0b1729" stroke="#344a65"/><text x="32" y="39">U = ${problem.universe}</text>${circles.map(([x, y, r, color]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="1.5" stroke-opacity=".85"/>`).join("")}</svg>${keysFor(
+      problem.count
+    )
+      .map((key) => {
+        const region = REGIONS[key];
+        const xy = three ? region.xy3 : region.xy2;
+        const short =
+          three && ["ab", "ac", "bc"].includes(key)
+            ? `${region.short} sem ${key === "ab" ? "C" : key === "ac" ? "B" : "A"}`
+            : region.short;
+        return `<label class="region-field" style="left:${xy[0]}%;top:${xy[1]}%" title="${escapeHTML(problem.labels[key])}">${inputMarkup(problem, key, "diagram")}<span class="region-short">${short}</span></label>`;
+      })
+      .join("")}`;
+
+    $("venn-legend").innerHTML = problem.sets
+      .map(
+        (set, index) =>
+          `<span class="legend-item"><span class="legend-dot" aria-hidden="true"></span><strong>${String.fromCharCode(65 + index)}</strong> ${escapeHTML(set)}</span>`
+      )
+      .join("");
+
+    $("union-slot").innerHTML = challenge
+      ? `<div class="challenge-prompt"><strong>PERGUNTA DO CASO</strong><br>${escapeHTML(problem.question.text)}</div>`
+      : `<div class="union-row"><label for="diagram-union">${escapeHTML(problem.labels.union)}<small>Total da união ${three ? "A ∪ B ∪ C" : "A ∪ B"}</small></label>${inputMarkup(problem, "union", "diagram")}</div>`;
+  }
+
+  function renderCase(problem, sessionState, challenge) {
+    $("mission-kicker").textContent = challenge
+      ? `DESAFIO FINAL / CASO ${sessionState.challenge + 1} DE 5`
+      : `DOSSIÊ ${String(sessionState.mission + 1).padStart(2, "0")} / 03`;
+    $("case-title").textContent = problem.title;
+    $("score").textContent = sessionState.score;
+    $("timer-label").textContent = challenge ? "TEMPO RESTANTE" : "TEMPO DE CASO";
+    $("timer").textContent = challenge ? "01:00" : "00:00";
+    $("timer").setAttribute(
+      "aria-label",
+      challenge ? "Tempo restante nesta questão" : "Tempo decorrido nesta missão"
+    );
+    document.querySelector(".timer-stat").classList.remove("urgent");
+    renderMissionTrack(sessionState.stage, sessionState.mission);
+
+    $("story-title").textContent = problem.storyTitle;
+    $("story").textContent = problem.story;
+    $("clues").innerHTML = problem.clues
+      .map((clue) => `<li><strong>${clue.value}</strong><span>${escapeHTML(clue.text)}</span></li>`)
+      .join("");
+    $("detective-note").textContent = problem.note;
+    $("diagram-mode").textContent = `${problem.count} CONJUNTOS`;
+    $("diagram-instruction").textContent = challenge
+      ? "Use as regiões como rascunho e responda à pergunta final."
+      : "Digite uma quantidade em cada região.";
+    renderVenn(problem, challenge);
+
+    $("answers-title").textContent = challenge ? "A pergunta final" : "Feche a contagem";
+    $("answer-fields").innerHTML = challenge
+      ? ""
+      : [...keysFor(problem.count), "union"]
+          .map(
+            (key) =>
+              `<div class="answer-row" data-row="${key}"><label for="side-${key}"><span class="answer-dot" aria-hidden="true"></span>${escapeHTML(problem.labels[key])}</label>${inputMarkup(problem, key)}</div>`
+          )
+          .join("");
+    $("challenge-question").hidden = !challenge;
+    $("challenge-question").innerHTML = challenge
+      ? `<label for="final-answer">${escapeHTML(problem.question.text)}</label><input id="final-answer" class="final-answer" data-region="final" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Sua resposta" aria-invalid="false" aria-describedby="final-answer-help feedback"><small id="final-answer-help">Uma tentativa · 100 pontos · ${problem.universe} pessoas no universo</small>`
+      : "";
+
+    $("feedback").className = "feedback";
+    $("feedback").textContent = challenge
+      ? "O tempo começou. O rascunho é opcional; só a resposta final será avaliada."
+      : "As pistas estão na mesa. Qual é a sua dedução?";
+    $("hint-area").hidden = true;
+    $("hint-area").innerHTML = "";
+    $("explanation").hidden = true;
+    $("explanation").innerHTML = "";
+    $("next-button").disabled = true;
+    $("next-button").innerHTML =
+      `${challenge ? (sessionState.challenge === 4 ? "Ver Resultado" : "Próximo Caso") : sessionState.mission === 2 ? "Iniciar Desafio Final" : "Próxima Missão"} <span aria-hidden="true">→</span>`;
+    ["verify-side", "verify-bottom", "hint-side", "hint-bottom"].forEach((id) => {
+      $(id).disabled = false;
+    });
+    $("bottom-note").textContent = challenge
+      ? "Cada questão certa vale 100 pontos."
+      : "Toda pessoa conta. Uma vez só.";
+  }
+
+  function syncInput(input, values) {
+    const key = input.dataset.region;
+    values[key] = input.value;
+    document.querySelectorAll(`[data-region="${key}"]`).forEach((field) => {
+      if (field !== input) field.value = input.value;
+      field.setAttribute("aria-invalid", "false");
+      field.classList.remove("correct");
+      field.closest(".region-field, .answer-row")?.classList.remove("correct");
+    });
+  }
+
+  function markFields(wrong, keys) {
+    keys.forEach((key) => {
+      document.querySelectorAll(`[data-region="${key}"]`).forEach((input) => {
+        const incorrect = wrong.includes(key);
+        input.setAttribute("aria-invalid", String(incorrect));
+        input.classList.toggle("correct", !incorrect);
+        input.closest(".region-field, .answer-row")?.classList.toggle("correct", !incorrect);
+      });
+    });
+  }
+
+  function renderScore(score) {
+    $("score").textContent = score;
+  }
+
+  function renderTimer(snapshot) {
+    $("timer").textContent = snapshot.display;
+    document.querySelector(".timer-stat").classList.toggle("urgent", snapshot.urgent);
+  }
+
+  function lockCase() {
+    document.querySelectorAll("#game-screen input").forEach((input) => {
+      input.disabled = true;
+    });
+    ["verify-side", "verify-bottom", "hint-side", "hint-bottom"].forEach((id) => {
+      $(id).disabled = true;
+    });
+    $("next-button").disabled = false;
+    document.querySelector(".timer-stat").classList.remove("urgent");
+  }
+
+  function getVisibleField(key) {
+    const fields = document.querySelectorAll(`#game-screen [data-region="${key}"]`);
+    return [...fields].find((field) => !field.disabled && field.offsetParent !== null) || null;
+  }
+
+  function showHint(problem, hintCount, challenge) {
+    const area = $("hint-area");
+    area.hidden = false;
+    const cost = challenge ? " · sem desconto" : " · −20 pontos por dica nova";
+    area.innerHTML = `<strong>Dica ${hintCount} de ${problem.hints.length}${cost}</strong>${escapeHTML(problem.hints[hintCount - 1])}`;
+  }
+
+  function formulaFor(problem) {
+    const totals = problem.totals;
+    return problem.count === 2
+      ? `n(A ∪ B) = ${totals.a} + ${totals.b} − ${totals.ab} = ${problem.solution.union}`
+      : `n(A ∪ B ∪ C) = ${totals.a} + ${totals.b} + ${totals.c} − ${totals.ab} − ${totals.ac} − ${totals.bc} + ${totals.abc} = ${problem.solution.union}`;
+  }
+
+  function showExplanation(problem, stage, title) {
+    const explanation = $("explanation");
+    const challenge = stage === "challenge";
+    explanation.hidden = false;
+    explanation.innerHTML = `<p class="eyebrow">CASO EXPLICADO / INCLUSÃO-EXCLUSÃO</p><h2 id="explanation-title">${title}</h2>${challenge ? `<p><strong>${escapeHTML(problem.question.text)} Resposta: ${problem.question.answer}.</strong><br>${escapeHTML(problem.question.explanation)}</p>` : ""}<p>${problem.count === 2 ? "Somamos os dois conjuntos e subtraímos a interseção, que apareceu duas vezes." : "Somamos os três conjuntos, subtraímos as interseções dos pares e somamos a tripla. Os elementos do centro foram somados três vezes e subtraídos três vezes; é preciso incluí-los uma vez."}</p><strong class="calculation">${formulaFor(problem)}</strong><p>Nenhum = ${problem.universe} − ${problem.solution.union} = ${problem.solution.none}. As regiões abaixo são disjuntas: juntas, incluindo “nenhum”, somam ${problem.universe}.</p><div class="solution-grid">${keysFor(
+      problem.count
+    )
+      .map(
+        (key) => `<span>${escapeHTML(problem.labels[key])}: <b>${problem.solution[key]}</b></span>`
+      )
+      .join("")}</div>`;
+  }
+
+  function renderResults(summary) {
+    $("final-score").textContent = formatNumber(summary.score);
+    $("final-accuracy").textContent = `${summary.accuracy}%`;
+    $("accuracy-detail").textContent = summary.accuracyDetail;
+    $("best-mission").textContent = summary.best?.title || "—";
+    $("best-detail").textContent = summary.bestDetail;
+    $("personal-message").textContent = summary.personalMessage;
+    $("result-breakdown").innerHTML =
+      summary.missions
+        .map((item) => `<span>${escapeHTML(item.title)} <strong>${item.points} pts</strong></span>`)
+        .join("") +
+      `<span>Desafio final <strong>${summary.finalHits}/5 · ${summary.finalHits * 100} pts</strong></span>`;
+  }
+
+  function celebrate() {
+    if (prefersReducedMotion()) return;
+    clearTimeout(celebrationTimer);
+    $("celebration").innerHTML = Array.from(
+      { length: 36 },
+      (_, index) =>
+        `<span class="confetti" style="left:${(index * 2.79) % 100}%;animation-delay:${(index % 6) * 0.05}s;transform:rotate(${index * 23}deg)"></span>`
+    ).join("");
+    celebrationTimer = setTimeout(() => {
+      $("celebration").innerHTML = "";
+    }, 2300);
+  }
+
+  function renderTheory(theory) {
+    $("theory-cards").innerHTML = theory
+      .map(
+        ({ symbol, title, text, example }) =>
+          `<article class="info-card theory-card"><span class="symbol" aria-hidden="true">${escapeHTML(symbol)}</span><h2>${escapeHTML(title)}</h2><p>${escapeHTML(text)}</p><small>${escapeHTML(example)}</small></article>`
+      )
+      .join("");
+  }
+
+  SD.render = {
+    renderCase,
+    renderTheory,
+    renderResults,
+    renderScore,
+    renderTimer,
+    syncInput,
+    markFields,
+    lockCase,
+    getVisibleField,
+    showHint,
+    showExplanation,
+    celebrate,
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
