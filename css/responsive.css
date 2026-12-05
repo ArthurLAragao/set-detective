@@ -1,0 +1,616 @@
+/* Tablet: o diagrama continua amplo; o painel de respostas passa para baixo. */
+@media (min-width: 1600px) {
+  .hero {
+    padding-top: 80px;
+    padding-bottom: 75px;
+  }
+  .hero h1 {
+    font-size: 91px;
+  }
+  .hero-description {
+    font-size: 17px;
+  }
+  .hero-copy > .eyebrow {
+    font-size: 10px;
+  }
+  .journey-item p {
+    font-size: 12px;
+  }
+  .journey-item h2 {
+    font-size: 15px;
+  }
+  .team-footer p {
+    font-size: 10px;
+  }
+}
+@media (max-width: 1150px) {
+  main {
+    padding: 0 28px;
+  }
+  .site-header {
+    padding: 22px 28px;
+  }
+  .hero {
+    gap: 32px;
+    padding: 50px 0;
+  }
+  .hero h1 {
+    font-size: 64px;
+  }
+  .hero-copy > .eyebrow {
+    font-size: 8px;
+  }
+  .art-note {
+    font-size: 15px;
+    padding: 14px 16px;
+    left: 7%;
+  }
+  .journey-intro,
+  .journey-item {
+    padding: 20px 18px;
+    gap: 12px;
+  }
+  .journey-number {
+    font-size: 15px;
+  }
+  .journey-item p {
+    font-size: 9px;
+  }
+  .team-footer {
+    grid-template-columns: 125px 1fr;
+    gap: 15px;
+  }
+  .team-footer .nav-link {
+    display: none;
+  }
+  .game-grid {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .answer-panel {
+    grid-column: 1/-1;
+  }
+  .answer-panel form {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    column-gap: 25px;
+  }
+  .answer-fields {
+    grid-row: span 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+  }
+  .answer-row:last-child {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .answer-panel .feedback,
+  .answer-panel .hint-area {
+    margin-top: 15px;
+  }
+  .answer-panel .challenge-question {
+    grid-row: span 3;
+    margin: 0 0 15px;
+  }
+  .answer-panel:has(.challenge-question:not([hidden])) form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .answer-panel:has(.challenge-question:not([hidden])) .button {
+    grid-column: 2;
+  }
+  .bottom-note {
+    display: none;
+  }
+  .formula-banner {
+    display: block;
+  }
+  .formula-banner strong {
+    display: block;
+    margin-top: 18px;
+  }
+  .theory-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  main {
+    padding: 0 20px;
+  }
+  .site-header {
+    min-height: 83px;
+    padding: 18px 20px;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 9px;
+    min-height: 44px;
+  }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .brand small {
+    font-size: 5.5px;
+    letter-spacing: 1.1px;
+  }
+  .site-header nav {
+    gap: 18px;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .header-tag {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 40px 0 35px;
+  }
+  .hero h1 {
+    font-size: clamp(54px, 11vw, 79px);
+  }
+  .hero h1 br:last-of-type {
+    display: none;
+  }
+  .hero-description {
+    font-size: 15px;
+    max-width: 390px;
+  }
+  .hero-copy > .eyebrow {
+    font-size: 8px;
+    margin-bottom: 21px;
+  }
+  .hero-footnote {
+    display: none;
+  }
+  .hero-actions {
+    margin-top: 24px;
+  }
+  .case-art {
+    max-width: 490px;
+    width: 100%;
+    margin: 5px auto 12px;
+    transform: rotate(1deg);
+  }
+  .art-note {
+    left: 10%;
+    bottom: 24%;
+    font-size: 16px;
+  }
+  .art-top,
+  .art-bottom {
+    font-size: 7px;
+    margin: 0 17px;
+  }
+  .journey-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .journey-intro {
+    border-bottom: 1px solid var(--line);
+  }
+  .journey-item {
+    padding: 20px 16px;
+    gap: 13px;
+  }
+  .journey-item:nth-child(2) {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .journey-item h2 {
+    font-size: 12px;
+  }
+  .journey-item p {
+    font-size: 9px;
+  }
+  .team-footer {
+    display: block;
+    padding: 26px 0;
+  }
+  .team-footer > .eyebrow {
+    display: block;
+    max-width: none;
+    margin-bottom: 10px;
+  }
+  .team-footer p {
+    font-size: 9px;
+  }
+  .instructions-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .info-two-col,
+  .theory-example {
+    grid-template-columns: 1fr;
+  }
+  .theory-grid {
+    gap: 12px;
+  }
+  .info-card {
+    padding: 22px;
+  }
+  .theory-card p {
+    font-size: 12px;
+  }
+  .theory-card h2 {
+    font-size: 17px;
+  }
+  .formula-banner {
+    padding: 23px;
+  }
+  .formula-banner strong {
+    font-size: 14px;
+  }
+  .info-screen h1 {
+    font-size: 42px;
+  }
+  .intro {
+    font-size: 14px;
+  }
+  .game-topline {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .game-topline h1 {
+    font-size: 25px;
+  }
+  .game-topline .eyebrow {
+    font-size: 8px;
+  }
+  .game-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 0;
+    align-items: center;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .stat {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .stat:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .stat > span {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+  .stat strong {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .stat.timer-stat {
+    min-width: 0;
+  }
+  .timer-bar {
+    min-width: 0;
+  }
+  .help-button {
+    height: 44px;
+    width: 44px;
+    margin-left: 10px;
+    align-self: center;
+    font-size: 17px;
+  }
+  .game-screen {
+    padding-top: 23px;
+  }
+  .mission-track li {
+    font-size: 8px;
+    gap: 5px;
+  }
+  .game-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .clue-panel {
+    padding-bottom: 0;
+  }
+  .clue-panel > h2 {
+    font-size: 19px;
+    margin-top: 16px;
+  }
+  .clue-panel > p {
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .clues {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+    margin-bottom: 15px;
+  }
+  .clues li {
+    font-size: 10px;
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .clues strong {
+    min-width: 33px;
+    height: 31px;
+    font-size: 15px;
+  }
+  .detective-note {
+    padding: 10px 13px;
+    align-items: center;
+  }
+  .diagram-panel {
+    grid-row: 2;
+  }
+  .answer-panel {
+    grid-row: 3;
+    grid-column: auto;
+  }
+  .diagram-caption {
+    padding-top: 20px;
+  }
+  .venn {
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+  .region-field input {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+  }
+  .venn.three .region-field:nth-of-type(5) {
+    left: 31% !important;
+  }
+  .venn.three .region-field:nth-of-type(6) {
+    left: 69% !important;
+  }
+  .region-field .region-short {
+    font-size: 7px;
+    line-height: 1.4;
+  }
+  .answer-panel form {
+    display: block;
+  }
+  .answer-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+  }
+  .answer-row {
+    min-height: 44px;
+    font-size: 11px;
+  }
+  .answer-row input {
+    width: 56px;
+    height: 44px;
+    font-size: 16px;
+  }
+  .answer-panel .button {
+    min-height: 46px;
+    font-size: 12px;
+  }
+  .union-input {
+    height: 44px;
+  }
+  .answer-panel:has(.challenge-question:not([hidden])) form {
+    display: block;
+  }
+  .answer-panel .challenge-question {
+    padding-top: 0;
+  }
+  .game-bottom {
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .game-bottom > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .game-bottom > div #next-button {
+    grid-column: 1/-1;
+  }
+  .game-bottom .button {
+    min-height: 46px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .game-bottom > .back-link {
+    padding-left: 5px;
+  }
+  .result-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .result-stats article {
+    padding: 20px;
+  }
+  .result-stats strong {
+    font-size: 43px;
+  }
+  .results-screen {
+    padding: 35px 0;
+  }
+  .result-actions {
+    flex-direction: column;
+  }
+  .result-actions .button {
+    width: 100%;
+  }
+  .result-breakdown {
+    gap: 7px;
+  }
+  .result-breakdown span {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+  .explanation {
+    padding: 22px 18px;
+  }
+  .explanation .calculation {
+    font-size: 14px;
+  }
+  .solution-grid span {
+    font-size: 10px;
+  }
+  .union-row {
+    margin: 7px 15px 0;
+  }
+  .diagram-tip {
+    font-size: 9px;
+  }
+  .stat.timer-stat {
+    min-width: 0;
+  }
+}
+@media (max-width: 390px) {
+  .site-header {
+    gap: 8px;
+  }
+  .site-header nav {
+    gap: 8px;
+  }
+  .site-header .nav-link span {
+    display: none;
+  }
+  .site-header .nav-link {
+    padding: 0 2px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .brand small {
+    font-size: 5px;
+    letter-spacing: 0.6px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 18px;
+  }
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 14.8vw, 51px);
+  }
+  .hero-copy > .eyebrow {
+    font-size: 7px;
+  }
+  .game-topline {
+    gap: 8px;
+  }
+  .game-stats {
+    gap: 8px;
+  }
+  .stat {
+    padding-left: 8px;
+  }
+  .stat strong {
+    font-size: 18px;
+  }
+  .stat.timer-stat {
+    min-width: 0;
+  }
+  .game-topline h1 {
+    font-size: 21px;
+  }
+  .help-button {
+    width: 44px;
+    height: 44px;
+  }
+  .region-field input {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+  }
+  .region-field .region-short {
+    font-size: 6.5px;
+  }
+  .theory-grid {
+    grid-template-columns: 1fr;
+  }
+  .art-note {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  dialog {
+    padding: 22px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+  .close-button {
+    width: 44px;
+    height: 44px;
+  }
+  .dialog-actions .button {
+    min-height: 46px;
+  }
+  .feedback,
+  .hint-area {
+    font-size: 12px;
+  }
+  .clues li {
+    font-size: 11px;
+  }
+  .clue-panel > p {
+    font-size: 13px;
+  }
+  .diagram-tip {
+    font-size: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .mission-track {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+  }
+  .mission-track li {
+    font-size: 10px;
+  }
+  .answer-fields {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .answer-row {
+    min-height: 48px;
+  }
+  .answer-row input {
+    width: 64px;
+    height: 44px;
+  }
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .dialog-actions .button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .celebration {
+    display: none;
+  }
+}
