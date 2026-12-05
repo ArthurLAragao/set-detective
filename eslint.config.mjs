@@ -30,17 +30,6 @@ export default [
     },
   },
   {
-    files: ["script.js"],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "script",
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-      },
-    },
-  },
-  {
     files: ["tests/**/*.cjs", "tests/**/*.js", "playwright.config.cjs"],
     languageOptions: {
       ecmaVersion: 2022,
