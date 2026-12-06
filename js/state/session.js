@@ -1,6 +1,7 @@
 /**
- * Estado de uma investigação: missões, desafio, pontuação e transições.
- * Não acessa o DOM; recebe dados e aleatoriedade para permanecer testável.
+ * Mantém o estado completo da investigação: missão atual, desafio, pontuação,
+ * erros, dicas e histórico. Não acessa o DOM; recebe missões, contextos e a
+ * fonte de aleatoriedade para continuar testável fora do navegador.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -34,16 +35,19 @@
 
     const isChallenge = () => state.stage === "challenge";
 
+    /** Devolve a missão ou o caso do desafio que está em exibição. */
     function currentProblem() {
       return isChallenge() ? state.challenges[state.challenge] : missions[state.mission];
     }
 
+    /** Zera só o que pertence ao caso atual, preservando o placar da partida. */
     function resetCase() {
       state.hintCount = 0;
       state.errors = 0;
       state.resolved = false;
     }
 
+    /** Inicia uma partida nova e descarta qualquer progresso anterior. */
     function begin() {
       Object.assign(state, {
         active: true,
@@ -61,7 +65,7 @@
       resetCase();
     }
 
-    /** Libera a próxima dica e devolve o novo total revelado, ou null. */
+    /** Libera a próxima dica e devolve o total revelado, ou null se não houver avanço. */
     function revealHint() {
       if (!state.active || state.finished || state.resolved) return null;
       const problem = currentProblem();
@@ -70,7 +74,10 @@
       return state.hintCount;
     }
 
-    /** Registra uma verificação de missão; o app decide quando chamar. */
+    /**
+     * Registra uma verificação válida de missão.
+     * Erros reduzem o valor do caso; o acerto soma os pontos e guarda o tempo.
+     */
     function recordMissionAttempt(diagnosis, elapsedMs) {
       if (state.stage !== "mission" || state.resolved || !diagnosis.valid) return null;
       state.attempts++;
@@ -93,7 +100,10 @@
       return { correct: true, points };
     }
 
-    /** Registra a tentativa válida do desafio final. */
+    /**
+     * Registra a única tentativa válida de um caso do desafio.
+     * A questão é encerrada mesmo quando a resposta está errada.
+     */
     function recordChallengeAttempt(diagnosis) {
       if (!isChallenge() || state.resolved || !diagnosis.valid) return null;
       const problem = currentProblem();
@@ -112,7 +122,10 @@
       return { correct: diagnosis.correct };
     }
 
-    /** Encerra o caso atual por tempo esgotado. */
+    /**
+     * Encerra o caso por tempo esgotado.
+     * Conta como tentativa para a precisão, mas não soma pontos.
+     */
     function recordChallengeTimeout() {
       if (!isChallenge() || state.resolved) return null;
       const problem = currentProblem();
@@ -127,7 +140,10 @@
       return { correct: false, timedOut: true };
     }
 
-    /** Avança para a próxima missão, o desafio ou o resultado final. */
+    /**
+     * Avança para a próxima missão e gera os cinco desafios ao terminar a
+     * terceira; no último caso, marca a partida como concluída.
+     */
     function advance() {
       if (!state.resolved) return { done: false };
       if (isChallenge()) {
@@ -147,6 +163,7 @@
       return { done: false };
     }
 
+    /** Encerra a partida e devolve uma cópia do estado para o relatório. */
     function finish() {
       state.finished = true;
       return buildSummaryData();

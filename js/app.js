@@ -1,4 +1,7 @@
-/** Orquestra telas, sessão, cronômetro e eventos do Set Detective. */
+/**
+ * Orquestra a aplicação: liga estado, relógio, renderização e eventos do
+ * navegador. É a única camada que conhece todas as outras ao mesmo tempo.
+ */
 (() => {
   "use strict";
 
@@ -32,21 +35,32 @@
 
   const current = () => session.currentProblem();
   const isChallenge = () => session.isChallenge();
+
+  /**
+   * Valor exibido no topo: no desafio é fixo; na missão, diminui conforme
+   * erros e dicas, respeitando o piso de 100 pontos.
+   */
   const currentCaseValue = () =>
     isChallenge()
       ? SD.math.SCORE.challenge
       : SD.math.missionPoints(session.state.errors, session.state.hintCount);
 
+  /** Redesenha as dicas abertas quando um novo erro altera o valor do caso. */
   function refreshHints() {
     if (session.state.hintCount > 0) {
       SD.render.showHints(current(), session.state.hintCount, isChallenge(), currentCaseValue());
     }
   }
 
+  /** Espera o próximo quadro para focar a área de dicas já visível. */
   function focusHintArea() {
     requestAnimationFrame(() => $("hint-area").focus({ preventScroll: true }));
   }
 
+  /**
+   * Alterna a tela visível, pausa o relógio ao sair do jogo e move o foco para
+   * o título da nova tela. Ao voltar ao jogo, retoma o tempo se o caso está aberto.
+   */
   function showScreen(name, remember = false) {
     if (remember && app.screen !== "how" && app.screen !== "theory") {
       app.returnScreen = app.screen;
@@ -70,6 +84,10 @@
     }
   }
 
+  /**
+   * Prepara o caso atual: limpa valores, escolhe a duração do relógio e
+   * redesenha a tela antes de liberar a interação.
+   */
   function prepareCase() {
     app.values = {};
     const challenge = isChallenge();
@@ -80,12 +98,14 @@
     SD.render.renderTimer(clock.getSnapshot());
   }
 
+  /** Começa uma partida do zero e abre a primeira missão. */
   function begin() {
     session.begin();
     prepareCase();
     showScreen("game");
   }
 
+  /** Encerra o desafio sem resposta, registra o tempo esgotado e revela a explicação. */
   function handleTimeout() {
     if (app.screen !== "game" || !isChallenge() || session.state.resolved) return;
     clock.pause();
@@ -101,6 +121,11 @@
     focusExplanation();
   }
 
+  /**
+   * Verifica todas as regiões da missão.
+   * Entrada vazia ou malformada bloqueia sem penalidade; uma tentativa válida
+   * errada desconta pontos, e o acerto encerra o caso com explicação.
+   */
   function verifyMission(problem) {
     const diagnosis = SD.feedback.diagnoseMission(problem, app.values);
     if (!diagnosis.valid) {
@@ -134,6 +159,10 @@
     SD.render.getVisibleField(diagnosis.wrong[0])?.focus({ preventScroll: true });
   }
 
+  /**
+   * Avalia a pergunta final do desafio. Qualquer resposta válida encerra o
+   * caso, certa ou errada, porque o desafio permite apenas uma tentativa.
+   */
   function verifyChallenge(problem) {
     const diagnosis = SD.feedback.diagnoseChallenge(problem, app.values.final);
     if (!diagnosis.valid) {
@@ -161,6 +190,7 @@
     if (diagnosis.correct) SD.render.celebrate();
   }
 
+  /** Encaminha a verificação para missão ou desafio, tratando antes o tempo esgotado. */
   function verify() {
     if (app.screen !== "game" || session.state.resolved) return;
     const snapshot = clock.getSnapshot();
@@ -173,6 +203,10 @@
     else verifyMission(problem);
   }
 
+  /**
+   * Abre a confirmação de dica ou, se todas já foram liberadas, apenas
+   * reapresenta o conteúdo sem cobrar novamente.
+   */
   function hint() {
     if (app.screen !== "game" || session.state.resolved) return;
     const problem = current();
@@ -197,6 +231,7 @@
     hintDialog.open();
   }
 
+  /** Confirma a compra da dica, atualiza o valor do caso e exibe as dicas. */
   function confirmHint() {
     if (app.screen !== "game" || session.state.resolved) {
       hintDialog.close();
@@ -211,6 +246,7 @@
     focusHintArea();
   }
 
+  /** Encerra o relógio, consolida a partida e abre o relatório final. */
   function results() {
     clock.pause();
     session.finish();
@@ -220,6 +256,7 @@
     SD.render.celebrate();
   }
 
+  /** Avança somente depois de um caso resolvido; o último passo abre o relatório. */
   function next() {
     if (app.screen !== "game" || !session.state.resolved) return;
     const transition = session.advance();
@@ -303,6 +340,7 @@
     }
   });
 
+  // Ao voltar de uma aba em segundo plano, recalcula o prazo antes de continuar.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || app.screen !== "game" || !clock.isRunning()) return;
     clock.refresh();

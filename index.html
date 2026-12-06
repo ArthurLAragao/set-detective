@@ -8,6 +8,7 @@
   <title>Set Detective: The Missing Count</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b1426'/%3E%3Ccircle cx='17' cy='17' r='9' fill='none' stroke='%2372ebd9' stroke-width='3'/%3E%3Cpath d='m24 24 9 9' stroke='%23f3da79' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <!-- Módulos UMD carregados com defer; app.js depende de todos os anteriores. -->
   <script src="js/core/math.js" defer></script>
   <script src="js/core/time.js" defer></script>
   <script src="js/core/challenge.js" defer></script>
@@ -22,10 +23,12 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
+  <!-- Atalho de acessibilidade e aviso para navegadores sem JavaScript. -->
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <noscript>
     <p class="noscript">Este jogo precisa de JavaScript ativado para funcionar. Ative o JavaScript no navegador e recarregue a página.</p>
   </noscript>
+  <!-- Marca e navegação comuns a todas as telas. -->
   <header class="site-header">
     <button class="brand" data-action="home" aria-label="Set Detective — início">
       <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="15" cy="15" r="10"/><path d="m23 23 8 8M11 15h8m-4-4v8"/></svg></span>
@@ -38,6 +41,8 @@
     </nav>
   </header>
   <main id="main" tabindex="-1">
+    <!-- Cada seção é uma tela; app.js alterna o atributo hidden entre elas. -->
+    <!-- Abertura: apresentação do jogo e atalhos para jogar ou consultar o manual. -->
     <section id="start-screen" class="screen start-screen" aria-labelledby="start-title">
       <div class="hero">
         <div class="hero-copy">
@@ -80,6 +85,7 @@
       </div>
       <footer class="team-footer"><span class="eyebrow">EQUIPE DE INVESTIGAÇÃO</span><p>Samuel Barbosa Mendes Passos <b>·</b> Luan Bruno Lopes Pontes <b>·</b> Francisco Chagas de Souza Santos Filho <b>·</b> Antonio Juliao Martins Neto <b>·</b> João Pedro Silva Peixoto</p><button class="nav-link" data-action="theory">Explorar a teoria <span aria-hidden="true">↗</span></button></footer>
     </section>
+    <!-- Manual: regras, fórmulas e custos de pontos explicados antes da partida. -->
     <section id="how-screen" class="screen info-screen" aria-labelledby="how-title" hidden>
       <button class="back-link" data-action="back">← Voltar</button><p class="eyebrow">MANUAL DO DETETIVE</p><h1 id="how-title">Toda pista tem<br><em>o seu lugar.</em></h1><p class="intro">Leia o caso, descubra as quantidades e preencha cada região do diagrama de Venn. Ninguém pode ser contado duas vezes.</p>
       <div class="instructions-grid"><article class="info-card"><span class="step-number">01</span><h2>Leia as evidências</h2><p>O universo é o grupo inteiro. A cardinalidade, escrita como n(A), é a quantidade de elementos em um conjunto.</p></article><article class="info-card"><span class="step-number">02</span><h2>Comece pelo encontro</h2><p>A interseção reúne quem pertence aos dois conjuntos. Em três conjuntos, comece pela região central, comum aos três.</p></article><article class="info-card"><span class="step-number">03</span><h2>Preencha e confira</h2><p>Digite no diagrama ou no painel de respostas: os campos ficam sincronizados. Use Tab para navegar e “Verificar” para conferir.</p></article></div>
@@ -87,27 +93,35 @@
       <div class="info-two-col"><article class="info-card"><h2>Traduzindo os símbolos</h2><p><strong>União (A ∪ B):</strong> quem está em A, em B ou nos dois.</p><p><strong>Diferença (A − B):</strong> quem está em A e não está em B.</p><p><strong>Complementar (Aᶜ):</strong> quem pertence ao universo e não está em A. Pode incluir pessoas que estão em B.</p><p><strong>Fora da união:</strong> quem não pertence a nenhum dos conjuntos.</p></article><article class="info-card"><h2>Pontos, tempo e dicas</h2><p>Cada missão começa valendo <strong>300 pontos</strong>: −30 por verificação incorreta e −20 por dica nova, até o mínimo de 100 ao resolver. Dicas já vistas não custam de novo.</p><p>Nas missões, o relógio registra seu tempo sem limite. No desafio final, são <strong>5 questões valendo 100 pontos cada</strong>: 60 segundos nos casos de 2 conjuntos e 90 segundos nos de 3 conjuntos, com uma tentativa por questão.</p><p>As regiões do desafio são um rascunho opcional; apenas a resposta da pergunta final é avaliada. O relógio pausa ao abrir a ajuda ou a teoria.</p></article></div>
       <button class="button primary" data-action="back">Voltar <span aria-hidden="true">↩</span></button>
     </section>
+    <!-- Teoria: cartões gerados por content.js e um exemplo resolvido fixo. -->
     <section id="theory-screen" class="screen info-screen" aria-labelledby="theory-title" hidden>
       <button class="back-link" data-action="back">← Voltar</button><p class="eyebrow">BIBLIOTECA DE PISTAS</p><h1 id="theory-title">Pequenos conceitos.<br><em>Grandes descobertas.</em></h1><p class="intro">Seu guia de bolso para investigar conjuntos com confiança.</p>
       <div id="theory-cards" class="theory-grid"></div>
       <div class="theory-example info-card"><div><span class="eyebrow">UM CASO RESOLVIDO</span><h2>10 pessoas. Dois gostos.</h2><p>6 gostam de suco (A), 5 de chá (B) e 3 dos dois.</p><p>Só suco: <strong>6 − 3 = 3</strong>. Só chá: <strong>5 − 3 = 2</strong>.<br>Pelo menos um: <strong>6 + 5 − 3 = 8</strong>.<br>Nenhum: <strong>10 − 8 = 2</strong>.</p><p>O complementar de A tem 4 pessoas: as 2 de só chá e as 2 de nenhum.</p></div><svg viewBox="0 0 440 270" role="img" aria-label="Universo de 10 pessoas: só suco 3, suco e chá 3, só chá 2, nenhum 2"><rect x="10" y="10" width="420" height="250" rx="15" fill="#0a1424" stroke="#43536c"/><text x="28" y="37" fill="#a7b6cd" font-size="14">U = 10</text><circle cx="165" cy="140" r="83" fill="#67e8d5" fill-opacity=".12" stroke="#67e8d5"/><circle cx="275" cy="140" r="83" fill="#a5aaff" fill-opacity=".12" stroke="#a5aaff"/><g fill="#ecf2ff" font-size="24" text-anchor="middle"><text x="130" y="149">3</text><text x="220" y="149">3</text><text x="310" y="149">2</text><text x="385" y="236">2</text></g><g font-size="14" text-anchor="middle"><text x="136" y="69" fill="#67e8d5">A · Suco</text><text x="303" y="69" fill="#b9bdff">B · Chá</text></g></svg></div>
       <button class="button primary" data-action="back">Voltar <span aria-hidden="true">↩</span></button>
     </section>
+    <!-- Jogo: evidências à esquerda, diagrama ao centro e dedução à direita. -->
     <section id="game-screen" class="screen game-screen" aria-labelledby="case-title" hidden>
       <div class="game-topline"><div><p class="eyebrow" id="mission-kicker">DOSSIÊ 01 / 03</p><h1 id="case-title">Clube Escolar</h1></div><div class="game-stats"><div class="stat"><span>PONTUAÇÃO</span><strong><span id="score">0</span><small> pts</small></strong></div><div class="stat case-value-stat"><span id="case-value-label">VALOR DO CASO</span><strong><span id="case-value">300</span><small> pts</small></strong></div><div class="stat timer-stat"><span id="timer-label">TEMPO DE CASO</span><strong id="timer" role="timer" aria-label="Tempo de caso">00:00</strong><div class="timer-bar" id="timer-bar" hidden aria-hidden="true"><span id="timer-progress"></span></div></div><button class="help-button" data-action="help" aria-label="Abrir ajuda">?</button></div></div><p id="timer-announcement" class="sr-only" role="status" aria-live="polite"></p>
       <ol class="mission-track" id="mission-track" aria-label="Progresso da investigação"></ol>
       <div class="game-grid">
+        <!-- Coluna 1: narrativa, pistas confirmadas e nota do detetive. -->
         <aside class="clue-panel panel"><div class="panel-heading"><span class="eyebrow">01 / AS EVIDÊNCIAS</span><span aria-hidden="true">⌕</span></div><h2 id="story-title">O mistério</h2><p id="story"></p><div class="clue-divider"><span>PISTAS CONFIRMADAS</span></div><ul id="clues" class="clues"></ul><div class="detective-note"><span aria-hidden="true">✧</span><p id="detective-note">Comece por quem está nos dois grupos.</p></div></aside>
+        <!-- Coluna 2: diagrama de Venn e campos de cada região. -->
         <div class="diagram-panel panel"><div class="panel-heading"><span class="eyebrow">02 / CONECTE AS PISTAS</span><span id="diagram-mode" class="small-tag">2 CONJUNTOS</span></div><div class="diagram-caption"><h2>O mapa do caso</h2><p id="diagram-instruction">Digite uma quantidade em cada região.</p></div><div class="venn-legend" id="venn-legend"></div><div id="venn" class="venn"></div><div id="union-slot"></div><div class="diagram-tip"><span aria-hidden="true">↳</span> Cada região representa um grupo diferente. Conte cada pessoa uma única vez.</div></div>
+        <!-- Coluna 3: dedução, verificação, dica e feedback. -->
         <aside class="answer-panel panel"><div class="panel-heading"><span class="eyebrow">03 / SUA DEDUÇÃO</span><span aria-hidden="true">✎</span></div><h2 id="answers-title">Feche a contagem</h2><form id="answer-form" novalidate><div id="answer-fields" class="answer-fields"></div><div id="challenge-question" class="challenge-question" hidden></div><button class="button primary full" type="submit" id="verify-side">Verificar <span aria-hidden="true">✓</span></button><button class="button secondary full" type="button" data-action="hint" id="hint-side">Dica <span aria-hidden="true">✧</span></button></form><div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true">As pistas estão na mesa. Qual é a sua dedução?</div><div id="hint-area" class="hint-area" role="status" aria-live="polite" tabindex="-1" hidden></div></aside>
       </div>
       <section id="explanation" class="explanation" aria-labelledby="explanation-title" hidden></section>
       <div class="game-bottom"><button class="back-link" data-action="home">← Voltar</button><span class="bottom-note" id="bottom-note">Toda pessoa conta. Uma vez só.</span><div><button class="button secondary" data-action="hint" id="hint-bottom">Dica <span aria-hidden="true">✧</span></button><button class="button secondary" data-action="verify" id="verify-bottom">Verificar <span aria-hidden="true">✓</span></button><button class="button primary" data-action="next" id="next-button" disabled>Próxima Missão <span aria-hidden="true">→</span></button></div></div>
     </section>
+    <!-- Relatório final: pontuação, precisão, melhor missão e detalhes por caso. -->
     <section id="results-screen" class="screen results-screen" aria-labelledby="results-title" hidden><div class="result-badge" aria-hidden="true">✧</div><p class="eyebrow">DOSSIÊ CONCLUÍDO</p><h1 id="results-title">Caso <em>encerrado.</em></h1><p id="personal-message" class="intro"></p><div class="result-stats"><article><span>PONTUAÇÃO TOTAL</span><strong id="final-score">0</strong><small>de 1.400 pontos possíveis</small></article><article><span>PRECISÃO</span><strong id="final-accuracy">0%</strong><small id="accuracy-detail"></small></article><article><span>MELHOR MISSÃO</span><strong id="best-mission" class="best-mission"></strong><small id="best-detail"></small></article></div><div id="result-breakdown" class="result-breakdown"></div><p class="result-note">Precisão = verificações corretas ÷ total de verificações (inclui tempo esgotado). Melhor missão = maior pontuação; em empate, menor tempo.</p><div class="result-actions"><button class="button primary large" data-action="restart">Jogar Novamente <span aria-hidden="true">↻</span></button><button class="button secondary" data-action="home">Voltar ao Início</button></div></section>
   </main>
+  <!-- Diálogos modais: pausam o relógio enquanto estão abertos. -->
   <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">MANUAL RÁPIDO</span><button data-action="close-help" class="close-button" aria-label="Fechar ajuda">×</button></div><h2 id="help-title">Pense como um detetive.</h2><p>Comece pela região comum a todos. Depois encontre as interseções exclusivas e, por último, as regiões de apenas um conjunto.</p><div class="dialog-formula">n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</div><p>Para três conjuntos, subtraia as três interseções de pares e some a interseção tripla:</p><div class="dialog-formula">n(A ∪ B ∪ C) = n(A) + n(B) + n(C) − n(A ∩ B) − n(A ∩ C) − n(B ∩ C) + n(A ∩ B ∩ C)</div><p>As pistas de pares incluem quem está nos três. “Nenhum” é o universo menos a união. O tempo fica pausado enquanto esta ajuda estiver aberta.</p><button class="button primary full" data-action="close-help">Continuar investigação →</button></dialog>
   <dialog id="hint-dialog" aria-labelledby="hint-dialog-title" aria-describedby="hint-dialog-message"><div class="dialog-top"><span class="eyebrow">PISTA SOB CUSTÓDIA</span><button data-action="cancel-hint" class="close-button" aria-label="Fechar dica">×</button></div><h2 id="hint-dialog-title">Revelar esta dica?</h2><p id="hint-dialog-message"></p><div class="hint-cost" id="hint-dialog-cost" aria-live="polite"></div><div class="dialog-actions"><button class="button secondary" data-action="cancel-hint">Agora não</button><button class="button primary" data-action="confirm-hint" id="confirm-hint">Revelar dica <span aria-hidden="true">−20</span></button></div></dialog>
+  <!-- Recipiente dos confetes; o conteúdo é criado em render.js. -->
   <div id="celebration" class="celebration" aria-hidden="true"></div>
 </body>
 </html>

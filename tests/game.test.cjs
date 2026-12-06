@@ -1,3 +1,7 @@
+/**
+ * Testes de integração das regras da partida: sessão, pontuação, relógio e
+ * resumo final, todos executados em Node sem interface.
+ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -7,6 +11,7 @@ const clockModule = require("../js/services/clock.js");
 const { createSession } = require("../js/state/session.js");
 const { MISSIONS, CONTEXTS } = require("../js/data/content.js");
 
+/** Mantém a sequência do desafio estável entre execuções. */
 function seededRng(seed = 987654321) {
   let state = seed >>> 0;
   return () => {
@@ -15,6 +20,7 @@ function seededRng(seed = 987654321) {
   };
 }
 
+/** Cria uma sessão completa com o mesmo gerador determinístico em todos os testes. */
 function newSession() {
   return createSession({
     missions: MISSIONS,

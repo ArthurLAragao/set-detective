@@ -1,4 +1,7 @@
-/* Servidor estático mínimo para os testes E2E, sem dependências externas. */
+/**
+ * Servidor estático mínimo para os testes E2E.
+ * Serve apenas arquivos do projeto em 127.0.0.1, sem dependências externas.
+ */
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");

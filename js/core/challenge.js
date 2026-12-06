@@ -1,6 +1,7 @@
 /**
- * Gerador de problemas do desafio final.
- * Recebe a fonte de aleatoriedade como parâmetro para permitir testes determinísticos.
+ * Gera os cinco problemas do desafio final.
+ * A fonte de aleatoriedade é recebida como parâmetro para que os testes possam
+ * repetir exatamente a mesma sequência de casos usando uma semente fixa.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -14,11 +15,15 @@
 
   const { derive, keysFor } = math;
 
+  /** Sorteia um inteiro entre min e max, incluindo os dois extremos. */
   function randomInt(min, max, rng = Math.random) {
     return Math.floor(rng() * (max - min + 1)) + min;
   }
 
-  /** Cria um problema com contexto, regiões sorteadas e uma pergunta. */
+  /**
+   * Monta um caso com duas ou três opções, regiões disjuntas e uma pergunta.
+   * Os totais são derivados das regiões para que as pistas nunca se contradigam.
+   */
   function makeChallenge(index, rng = Math.random, contexts = []) {
     if (!Array.isArray(contexts) || contexts.length === 0) {
       throw new Error("makeChallenge precisa receber ao menos um contexto.");
@@ -33,6 +38,7 @@
 
     const data = derive(count, regions);
     const [a, b, c] = context.sets;
+    // Os rótulos deixam explícito quando uma região de par exclui o terceiro conjunto.
     const labels = {
       a: `Só ${a.toLowerCase()}`,
       b: `Só ${b.toLowerCase()}`,
@@ -45,6 +51,7 @@
       union: "Pelo menos uma opção",
     };
 
+    // O aluno recebe apenas os totais, nunca os valores internos das regiões.
     const clues = [
       { value: data.universe, text: `${context.group} na pesquisa` },
       { value: data.totals.a, text: `${context.verb} ${a.toLowerCase()}` },
@@ -65,6 +72,7 @@
       );
     }
 
+    // A pergunta final é sorteada entre as que fazem sentido para a quantidade de conjuntos.
     const questions = [
       {
         type: "union",
@@ -126,7 +134,7 @@
     };
   }
 
-  /** Cria a sequência de cinco problemas do desafio final. */
+  /** Cria os cinco casos do desafio final usando a mesma fonte de aleatoriedade. */
   function makeChallengeSet(rng = Math.random, contexts = []) {
     return Array.from({ length: 5 }, (_, index) => makeChallenge(index, rng, contexts));
   }

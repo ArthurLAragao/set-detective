@@ -1,4 +1,4 @@
-/* Identidade visual: um dossiê noturno, com pistas em ciano e amarelo. */
+/* Identidade visual: dossiê noturno, com pistas em ciano e amarelo. */
 :root {
   color-scheme: dark;
   --bg: #0b1426;
@@ -15,6 +15,7 @@
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   font-synthesis: none;
 }
+/* Base compartilhada: dimensões previsíveis, fundo e tipografia. */
 * {
   box-sizing: border-box;
 }
@@ -45,6 +46,7 @@ button:disabled {
   cursor: not-allowed;
   opacity: 0.4;
 }
+/* Foco sempre visível e com contraste suficiente sobre o fundo escuro. */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
@@ -94,6 +96,7 @@ em {
 .yellow {
   color: var(--yellow);
 }
+/* Rótulo pequeno usado para numerar seções e criar a linguagem de dossiê. */
 .eyebrow {
   font-size: 10px;
   font-weight: 750;
@@ -101,6 +104,7 @@ em {
   color: var(--muted);
   line-height: 1.5;
 }
+/* Cabeçalho fixo em largura, com marca à esquerda e navegação à direita. */
 .site-header {
   max-width: 1480px;
   margin: auto;
@@ -189,6 +193,7 @@ i {
   border-radius: 50%;
   background: var(--cyan);
 }
+/* Área principal: todas as telas compartilham a mesma largura e o mesmo respiro. */
 main {
   max-width: 1480px;
   margin: auto;
@@ -197,9 +202,11 @@ main {
 .screen {
   animation: screen-in 0.4s ease;
 }
+/* O foco em main é programático, então a borda não precisa ser desenhada. */
 main:focus {
   outline: 0;
 }
+/* Aviso exibido apenas quando o navegador não executa JavaScript. */
 .noscript {
   margin: 16px 20px 0;
   padding: 14px 18px;
@@ -209,6 +216,7 @@ main:focus {
   color: var(--text);
   font-size: 14px;
 }
+/* No alto contraste do sistema, garante bordas e foco visíveis sem depender da cor. */
 @media (forced-colors: active) {
   .button,
   .nav-link,

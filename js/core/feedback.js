@@ -1,6 +1,7 @@
 /**
- * Diagnóstico das respostas e mensagens educativas.
- * As mensagens usam rótulos e pistas, sem expor o gabarito durante a missão.
+ * Diagnostica as respostas e produz mensagens educativas.
+ * Durante a missão, o texto explica a categoria do erro e orienta a revisão,
+ * mas não revela o valor correto de cada região.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -16,7 +17,7 @@
 
   const isBlank = (value) => String(value ?? "").trim() === "";
 
-  /** Agrupa uma região pela ideia matemática que ela exige. */
+  /** Relaciona a chave da região à ideia matemática que o aluno precisa aplicar. */
   function categoryFor(key, count = 3) {
     if (key === "none") return "outside";
     if (key === "union") return "union";
@@ -26,6 +27,7 @@
     return "exclusive";
   }
 
+  // Orientações por categoria: curtas o bastante para caber no feedback da tela.
   const GUIDANCE = {
     outside:
       "Quem fica fora dos círculos é o universo menos a união. Confira a união antes de preencher esta região.",
@@ -40,7 +42,11 @@
       "Nas regiões de um só conjunto, retire do total do conjunto todas as interseções que já foram contadas.",
   };
 
-  /** Classifica cada campo da missão e aponta os que precisam de revisão. */
+  /**
+   * Compara todos os campos da missão com o gabarito.
+   * Separa campos vazios, inválidos e incorretos para que o app aplique o
+   * destaque e a mensagem adequados sem consumir tentativa por campo vazio.
+   */
   function diagnoseMission(problem, values) {
     const keys = [...keysFor(problem.count), "union"];
     const entries = keys.map((key) => {
@@ -74,7 +80,7 @@
     };
   }
 
-  /** Classifica a resposta final do desafio. */
+  /** Valida a única resposta do desafio e informa se ela está correta. */
   function diagnoseChallenge(problem, value) {
     const parsed = parseAnswer(value, problem.universe);
     const missing = isBlank(value);
@@ -103,6 +109,7 @@
     };
   }
 
+  /** Recupera a orientação correspondente à categoria da primeira região errada. */
   function guidanceFor(problem, key) {
     return GUIDANCE[categoryFor(key, problem.count)];
   }

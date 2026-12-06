@@ -1,4 +1,7 @@
-/** Renderização das telas do jogo a partir de problemas e do estado da sessão. */
+/**
+ * Renderiza as telas do jogo a partir de problemas e do estado da sessão.
+ * Não toma decisões de regra: apenas traduz dados já calculados para o DOM.
+ */
 (function (root) {
   "use strict";
 
@@ -15,6 +18,7 @@
     return `<input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" id="${idPrefix}-${key}" data-region="${key}" class="${extraClass}" aria-label="${escapeHTML(problem.labels[key])}${location}" placeholder="?" aria-invalid="false" aria-describedby="feedback">`;
   }
 
+  /** Atualiza a trilha de progresso e marca a etapa atual para leitores de tela. */
   function renderMissionTrack(stage, missionIndex) {
     const active = stage === "challenge" ? 3 : missionIndex;
     const titles = ["Clube Escolar", "Redes Sociais", "Festa de Lançamento", "Desafio final"];
@@ -26,6 +30,10 @@
       .join("");
   }
 
+  /**
+   * Desenha os círculos do diagrama e posiciona os campos de cada região.
+   * As posições vêm de math.js para manter desenho e gabarito alinhados.
+   */
   function renderVenn(problem, challenge) {
     const three = problem.count === 3;
     const venn = $("venn");
@@ -68,6 +76,10 @@
       : `<div class="union-row"><label for="diagram-union">${escapeHTML(problem.labels.union)}<small>Total da união ${three ? "A ∪ B ∪ C" : "A ∪ B"}</small></label>${inputMarkup(problem, "union", "diagram")}</div>`;
   }
 
+  /**
+   * Redesenha o caso inteiro: cabeçalho, pistas, diagrama, campos, dicas e
+   * botões. Também limpa qualquer estado visual do caso anterior.
+   */
   function renderCase(problem, sessionState, challenge, durationMs = 0) {
     $("mission-kicker").textContent = challenge
       ? `DESAFIO FINAL / CASO ${sessionState.challenge + 1} DE 5`
@@ -136,12 +148,14 @@
 
   const FIELD_STATES = ["correct", "incorrect", "needs-value", "needs-format"];
 
+  /** Remove todos os destaques visuais e de acessibilidade de um campo. */
   function resetFieldState(field) {
     field.setAttribute("aria-invalid", "false");
     field.classList.remove(...FIELD_STATES);
     field.closest(".region-field, .answer-row")?.classList.remove(...FIELD_STATES);
   }
 
+  /** Espelha o valor digitado no outro campo da mesma região e limpa o erro antigo. */
   function syncInput(input, values) {
     const key = input.dataset.region;
     values[key] = input.value;
@@ -151,6 +165,7 @@
     });
   }
 
+  /** Marca os campos conferidos como corretos ou aponta os que precisam de revisão. */
   function markFields(wrong, keys) {
     keys.forEach((key) => {
       document.querySelectorAll(`[data-region="${key}"]`).forEach((input) => {
@@ -167,7 +182,10 @@
     });
   }
 
-  /** Destaca campos vazios ou mal formatados e devolve a chave do primeiro. */
+  /**
+   * Destaca campos vazios ou mal formatados sem julgá-los como erro de conteúdo.
+   * Devolve a chave do primeiro bloqueio para que o app mova o foco até ele.
+   */
   function markValidation(diagnosis) {
     document.querySelectorAll("#game-screen input[data-region]").forEach(resetFieldState);
     const blockers = (diagnosis.entries || []).filter((entry) => entry.missing || entry.invalid);
@@ -191,6 +209,7 @@
     $("case-value").textContent = value;
   }
 
+  /** Mostra o texto, a barra e o estado de urgência do relógio. */
   function renderTimer(snapshot) {
     $("timer").textContent = snapshot.display;
     document.querySelector(".timer-stat").classList.toggle("urgent", snapshot.urgent);
@@ -199,10 +218,12 @@
     $("timer-progress").style.width = `${Math.max(0, Math.min(100, snapshot.progress * 100))}%`;
   }
 
+  /** Anuncia o aviso de 10 segundos em uma região viva para leitores de tela. */
   function announceTimeWarning() {
     $("timer-announcement").textContent = "Atenção: restam 10 segundos neste caso.";
   }
 
+  /** Bloqueia o caso resolvido e libera apenas o avanço para a próxima etapa. */
   function lockCase() {
     document.querySelectorAll("#game-screen input").forEach((input) => {
       input.disabled = true;
@@ -214,11 +235,13 @@
     document.querySelector(".timer-stat").classList.remove("urgent");
   }
 
+  /** Escolhe o campo que está visível e habilitado para receber o foco. */
   function getVisibleField(key) {
     const fields = document.querySelectorAll(`#game-screen [data-region="${key}"]`);
     return [...fields].find((field) => !field.disabled && field.offsetParent !== null) || null;
   }
 
+  /** Exibe apenas as dicas já compradas e o custo restante do caso. */
   function showHints(problem, hintCount, challenge, caseValue) {
     const area = $("hint-area");
     if (hintCount <= 0) {
@@ -239,6 +262,7 @@
       .join("")}</ol><p class="hint-reread">${footer}</p>`;
   }
 
+  /** Preenche o diálogo de confirmação com o custo antes e depois da dica. */
   function renderHintDialog(problem, { challenge, count, cost, before, after }) {
     $("hint-dialog-title").textContent = challenge
       ? "Revelar dica gratuita?"
@@ -257,6 +281,7 @@
       : `Revelar dica <span aria-hidden="true">−${cost}</span>`;
   }
 
+  /** Monta a conta de inclusão-exclusão correspondente ao caso. */
   function formulaFor(problem) {
     const totals = problem.totals;
     return problem.count === 2
@@ -264,6 +289,10 @@
       : `n(A ∪ B ∪ C) = ${totals.a} + ${totals.b} + ${totals.c} − ${totals.ab} − ${totals.ac} − ${totals.bc} + ${totals.abc} = ${problem.solution.union}`;
   }
 
+  /**
+   * Mostra a solução depois da tentativa, com a conta e as regiões disjuntas.
+   * No desafio, acrescenta a pergunta sorteada e a explicação específica.
+   */
   function showExplanation(problem, stage, title) {
     const explanation = $("explanation");
     const challenge = stage === "challenge";
@@ -277,6 +306,7 @@
       .join("")}</div>`;
   }
 
+  /** Preenche o relatório final com o resumo calculado por scoring.js. */
   function renderResults(summary) {
     $("final-score").textContent = formatNumber(summary.score);
     $("final-accuracy").textContent = `${summary.accuracy}%`;
@@ -291,6 +321,7 @@
       `<span>Desafio final <strong>${summary.finalHits}/5 · ${summary.finalHits * 100} pts</strong></span>`;
   }
 
+  /** Cria a chuva de confetes por 2,3 s, exceto para quem prefere movimento reduzido. */
   function celebrate() {
     if (prefersReducedMotion()) return;
     clearTimeout(celebrationTimer);
@@ -304,6 +335,7 @@
     }, 2300);
   }
 
+  /** Gera os cartões da biblioteca de teoria a partir do conteúdo do jogo. */
   function renderTheory(theory) {
     $("theory-cards").innerHTML = theory
       .map(
