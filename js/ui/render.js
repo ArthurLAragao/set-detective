@@ -12,6 +12,55 @@
 
   let celebrationTimer = null;
 
+  // Movimento é opcional: sem motion.js, os números e estados mudam direto.
+  const motion = () => SD.motion;
+  const countTo = (element, value, options) =>
+    motion() ? motion().countTo(element, value, options) : (element.textContent = String(value));
+  const replay = (element, className) => motion()?.replay(element, className);
+
+  // Conjuntos que contêm cada região; o restante dos círculos é excluído por máscara.
+  const MEMBERSHIP = {
+    a: ["a"],
+    b: ["b"],
+    c: ["c"],
+    ab: ["a", "b"],
+    ac: ["a", "c"],
+    bc: ["b", "c"],
+    abc: ["a", "b", "c"],
+    none: [],
+  };
+
+  /**
+   * Desenha uma forma exata para cada região do diagrama, usando recortes
+   * (pertence) e máscaras (não pertence). Elas acendem quando o campo da
+   * região recebe foco, mostrando onde aquele número mora no diagrama.
+   */
+  function regionShapes(keys, circles, height) {
+    const sets = ["a", "b", "c"].slice(0, circles.length);
+    const box = `x="14" y="14" width="512" height="${height - 28}" rx="15"`;
+    const circleById = Object.fromEntries(sets.map((set, index) => [set, circles[index]]));
+    const circleTag = ([x, y, r], fill = "") =>
+      `<circle cx="${x}" cy="${y}" r="${r}"${fill ? ` fill="${fill}"` : ""}/>`;
+    const defs = sets
+      .map((set) => `<clipPath id="vr-clip-${set}">${circleTag(circleById[set])}</clipPath>`)
+      .concat(
+        keys.map((key) => {
+          const outside = sets.filter((set) => !MEMBERSHIP[key].includes(set));
+          return `<mask id="vr-mask-${key}"><rect ${box} fill="#fff"/>${outside.map((set) => circleTag(circleById[set], "#000")).join("")}</mask>`;
+        })
+      )
+      .join("");
+    const shapes = keys
+      .map((key, index) => {
+        const inside = MEMBERSHIP[key];
+        const open = inside.map((set) => `<g clip-path="url(#vr-clip-${set})">`).join("");
+        const close = "</g>".repeat(inside.length);
+        return `<g class="venn-region" data-shape="${key}" style="--i:${index}" mask="url(#vr-mask-${key})">${open}<rect ${box}/>${close}</g>`;
+      })
+      .join("");
+    return { defs: `<defs>${defs}</defs>`, shapes: `<g class="venn-regions">${shapes}</g>` };
+  }
+
   function inputMarkup(problem, key, idPrefix = "side") {
     const location = idPrefix === "diagram" ? " no diagrama" : " no painel";
     const extraClass = key === "union" ? "union-input" : "";
@@ -50,17 +99,17 @@
           [355, 190, 132, "#b0b5ff"],
         ];
 
-    venn.innerHTML = `<svg viewBox="0 0 540 ${height}" aria-hidden="true"><rect x="14" y="14" width="512" height="${height - 28}" rx="15" fill="#0b1729" stroke="#344a65"/><text x="32" y="39">U = ${problem.universe}</text>${circles.map(([x, y, r, color]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="1.5" stroke-opacity=".85"/>`).join("")}</svg>${keysFor(
-      problem.count
-    )
-      .map((key) => {
+    const keys = keysFor(problem.count);
+    const regions = regionShapes(keys, circles, height);
+    venn.innerHTML = `<svg viewBox="0 0 540 ${height}" aria-hidden="true">${regions.defs}<rect class="venn-universe" x="14" y="14" width="512" height="${height - 28}" rx="15" fill="#0b1729" stroke="#344a65"/>${regions.shapes}<text x="32" y="39">U = ${problem.universe}</text>${circles.map(([x, y, r, color], index) => `<circle class="venn-circle" style="--i:${index}" pathLength="1" cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="1.5" stroke-opacity=".85"/>`).join("")}</svg>${keys
+      .map((key, index) => {
         const region = REGIONS[key];
         const xy = three ? region.xy3 : region.xy2;
         const short =
           three && ["ab", "ac", "bc"].includes(key)
             ? `${region.short} sem ${key === "ab" ? "C" : key === "ac" ? "B" : "A"}`
             : region.short;
-        return `<label class="region-field" style="left:${xy[0]}%;top:${xy[1]}%" title="${escapeHTML(problem.labels[key])}">${inputMarkup(problem, key, "diagram")}<span class="region-short">${short}</span></label>`;
+        return `<label class="region-field" data-field="${key}" style="left:${xy[0]}%;top:${xy[1]}%;--i:${index}" title="${escapeHTML(problem.labels[key])}">${inputMarkup(problem, key, "diagram")}<span class="region-short">${short}</span></label>`;
       })
       .join("")}`;
 
@@ -85,7 +134,7 @@
       ? `DESAFIO FINAL / CASO ${sessionState.challenge + 1} DE 5`
       : `DOSSIÊ ${String(sessionState.mission + 1).padStart(2, "0")} / 03`;
     $("case-title").textContent = problem.title;
-    $("score").textContent = sessionState.score;
+    countTo($("score"), sessionState.score);
     renderCaseValue(challenge ? SCORE.challenge : SCORE.missionBase, challenge);
     $("timer-label").textContent = challenge ? "TEMPO RESTANTE" : "TEMPO DE CASO";
     $("timer").textContent = challenge ? formatCountdown(durationMs) : "00:00";
@@ -100,6 +149,8 @@
     $("timer-bar").hidden = true;
     $("timer-progress").style.width = "0%";
     renderMissionTrack(sessionState.stage, sessionState.mission);
+    replay($("game-grid"), "case-enter");
+    replay(document.querySelector(".game-topline"), "case-enter");
 
     $("story-title").textContent = problem.storyTitle;
     $("story").textContent = problem.story;
@@ -135,6 +186,7 @@
     $("hint-area").innerHTML = "";
     $("explanation").hidden = true;
     $("explanation").innerHTML = "";
+    $("venn").classList.remove("is-solved", "is-failed");
     $("next-button").disabled = true;
     $("next-button").innerHTML =
       `${challenge ? (sessionState.challenge === 4 ? "Ver Resultado" : "Próximo Caso") : sessionState.mission === 2 ? "Iniciar Desafio Final" : "Próxima Missão"} <span aria-hidden="true">→</span>`;
@@ -178,6 +230,7 @@
         row?.classList.remove("needs-value", "needs-format");
         row?.classList.toggle("correct", !incorrect);
         row?.classList.toggle("incorrect", incorrect);
+        replay(input, incorrect ? "shake" : "pop");
       });
     });
   }
@@ -200,13 +253,50 @@
     return blockers[0]?.key || null;
   }
 
+  /** Atualiza a pontuação com contagem animada e um brilho rápido no indicador. */
   function renderScore(score) {
-    $("score").textContent = score;
+    const element = $("score");
+    const previous = Number(element.dataset.value ?? score);
+    countTo(element, score);
+    if (score > previous) replay(element.closest(".stat"), "bump");
   }
 
+  /** Atualiza o valor do caso; quando ele cai, o indicador pisca em alerta. */
   function renderCaseValue(value, challenge) {
     $("case-value-label").textContent = challenge ? "VALOR DA QUESTÃO" : "VALOR DO CASO";
-    $("case-value").textContent = value;
+    const element = $("case-value");
+    const previous = Number(element.dataset.value ?? value);
+    countTo(element, value, { duration: 450 });
+    if (value < previous) replay(element.closest(".stat"), "drop");
+  }
+
+  /** Acende no diagrama a região do campo em foco ou sob o ponteiro. */
+  function highlightRegion(key, active) {
+    const venn = $("venn");
+    venn.querySelectorAll(".venn-region.is-focus, .region-field.is-focus").forEach((node) => {
+      node.classList.remove("is-focus");
+    });
+    if (!active || !key) return;
+    const keys = key === "union" ? Object.keys(MEMBERSHIP).filter((k) => k !== "none") : [key];
+    keys.forEach((name) => {
+      venn.querySelector(`.venn-region[data-shape="${name}"]`)?.classList.add("is-focus");
+    });
+    venn.querySelector(`.region-field[data-field="${key}"]`)?.classList.add("is-focus");
+  }
+
+  /**
+   * Carimba o diagrama ao encerrar o caso. O carimbo é decorativo: o resultado
+   * já é anunciado pelo feedback textual.
+   */
+  function stampCase(text, tone) {
+    const venn = $("venn");
+    venn.querySelector(".case-stamp")?.remove();
+    venn.classList.toggle("is-solved", tone === "success");
+    venn.classList.toggle("is-failed", tone !== "success");
+    venn.insertAdjacentHTML(
+      "beforeend",
+      `<span class="case-stamp ${tone === "success" ? "" : "is-warning"}" aria-hidden="true">${escapeHTML(text)}</span>`
+    );
   }
 
   /** Mostra o texto, a barra e o estado de urgência do relógio. */
@@ -257,7 +347,7 @@
       .slice(0, hintCount)
       .map(
         (hint, index) =>
-          `<li><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHTML(hint)}</p></li>`
+          `<li${index === hintCount - 1 ? ' class="is-new"' : ""}><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHTML(hint)}</p></li>`
       )
       .join("")}</ol><p class="hint-reread">${footer}</p>`;
   }
@@ -308,8 +398,13 @@
 
   /** Preenche o relatório final com o resumo calculado por scoring.js. */
   function renderResults(summary) {
-    $("final-score").textContent = formatNumber(summary.score);
-    $("final-accuracy").textContent = `${summary.accuracy}%`;
+    $("final-score").dataset.value = "0";
+    $("final-accuracy").dataset.value = "0";
+    countTo($("final-score"), summary.score, { format: formatNumber, duration: 1200 });
+    countTo($("final-accuracy"), summary.accuracy, {
+      format: (value) => `${value}%`,
+      duration: 1200,
+    });
     $("accuracy-detail").textContent = summary.accuracyDetail;
     $("best-mission").textContent = summary.best?.title || "—";
     $("best-detail").textContent = summary.bestDetail;
@@ -328,7 +423,7 @@
     $("celebration").innerHTML = Array.from(
       { length: 36 },
       (_, index) =>
-        `<span class="confetti" style="left:${(index * 2.79) % 100}%;animation-delay:${(index % 6) * 0.05}s;transform:rotate(${index * 23}deg)"></span>`
+        `<span class="confetti" style="left:${(index * 2.79) % 100}%;animation-delay:${(index % 6) * 0.05}s;--r:${index * 23}deg;--drift:${((index % 7) - 3) * 14}px"></span>`
     ).join("");
     celebrationTimer = setTimeout(() => {
       $("celebration").innerHTML = "";
@@ -339,8 +434,8 @@
   function renderTheory(theory) {
     $("theory-cards").innerHTML = theory
       .map(
-        ({ symbol, title, text, example }) =>
-          `<article class="info-card theory-card"><span class="symbol" aria-hidden="true">${escapeHTML(symbol)}</span><h2>${escapeHTML(title)}</h2><p>${escapeHTML(text)}</p><small>${escapeHTML(example)}</small></article>`
+        ({ symbol, title, text, example }, index) =>
+          `<article class="info-card theory-card" style="--i:${index}"><span class="symbol" aria-hidden="true">${escapeHTML(symbol)}</span><h2>${escapeHTML(title)}</h2><p>${escapeHTML(text)}</p><small>${escapeHTML(example)}</small></article>`
       )
       .join("");
   }
@@ -360,6 +455,8 @@
     getVisibleField,
     showHints,
     renderHintDialog,
+    highlightRegion,
+    stampCase,
     showExplanation,
     celebrate,
   };

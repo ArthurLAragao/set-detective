@@ -18,7 +18,7 @@ Por isso, a aplicação usa **HTML, CSS e JavaScript puros**, com módulos UMD c
 index.html
    │
    ├── style.css
-   │      └── @import css/base.css, screens.css, game.css, results.css, responsive.css
+   │      └── @import css/base.css, screens.css, game.css, results.css, motion.css, responsive.css
    │
    └── js/core, data, state, services
           └── js/ui
@@ -87,6 +87,7 @@ Isso evita deriva por atraso de `setInterval` e permite que os testes usem um re
 | --- | --- |
 | `dom.js` | Seletores, escape de HTML, formatação, cópia de valores e gerenciamento de foco |
 | `dialogs.js` | Abertura e fechamento dos diálogos nativos, com callbacks de pausa |
+| `motion.js` | Aprimoramentos de movimento: revelação na rolagem, inclinação do quadro, contagem animada e reinício de animações; desativado com movimento reduzido |
 | `render.js` | Telas, diagrama, campos, dicas, feedback, cronômetro e resultados |
 
 A interface não calcula regras de negócio. Ela recebe problemas, diagnósticos e resumos já processados.
@@ -147,6 +148,7 @@ Nos testes E2E, o `Math.random` da página é substituído por um gerador congru
 @import url("css/screens.css");
 @import url("css/game.css");
 @import url("css/results.css");
+@import url("css/motion.css");
 @import url("css/responsive.css");
 ```
 
@@ -154,6 +156,7 @@ Nos testes E2E, o `Math.random` da página é substituído por um gerador congru
 - `screens.css`: início, instruções e teoria;
 - `game.css`: diagrama, respostas, dicas, feedback e relógio;
 - `results.css`: relatório final;
+- `motion.css`: cena de abertura em três tempos, microinterações, regiões que acendem no diagrama, carimbos e keyframes. Todas as animações ficam dentro de `prefers-reduced-motion: no-preference`;
 - `responsive.css`: adaptações de layout, alvos de toque e movimento reduzido.
 
 Os ajustes responsivos usam os breakpoints de 1600, 1150, 760, 480 e 390 px. O layout é verificado em 320, 390 e 760 px, sem rolagem horizontal.

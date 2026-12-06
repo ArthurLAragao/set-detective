@@ -34,6 +34,7 @@
     const feedback = $("feedback");
     feedback.textContent = message;
     feedback.className = `feedback ${mode || ""}`.trim();
+    SD.motion?.replay(feedback, "flash");
   }
 
   function prefersReducedMotion() {

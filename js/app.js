@@ -116,6 +116,7 @@
     SD.render.renderTimer(clock.getSnapshot());
     SD.render.lockCase();
     SD.render.renderScore(session.state.score);
+    SD.render.stampCase("Tempo esgotado", "error");
     setFeedback(SD.feedback.buildChallengeFeedback({ timedOut: true }), "error");
     SD.render.showExplanation(problem, session.state.stage, "Toda pista ensina alguma coisa.");
     focusExplanation();
@@ -143,6 +144,7 @@
       SD.render.renderScore(session.state.score);
       SD.render.renderCaseValue(currentCaseValue(), false);
       SD.render.lockCase();
+      SD.render.stampCase("Resolvido", "success");
       setFeedback(
         `Caso resolvido! +${result.points} pontos. Você encontrou todas as regiões sem repetir ninguém. A explicação está logo abaixo do mapa.`,
         "success"
@@ -177,6 +179,10 @@
     SD.render.markFields(diagnosis.correct ? [] : ["final"], ["final"]);
     SD.render.lockCase();
     SD.render.renderScore(session.state.score);
+    SD.render.stampCase(
+      diagnosis.correct ? "Resolvido" : "Revisar",
+      diagnosis.correct ? "success" : "error"
+    );
     setFeedback(
       SD.feedback.buildChallengeFeedback({ correct: diagnosis.correct }),
       diagnosis.correct ? "success" : "error"
@@ -338,6 +344,29 @@
     if (event.target.matches("input[data-region]")) {
       SD.render.syncInput(event.target, app.values);
     }
+  });
+
+  // Campo em foco ou linha sob o ponteiro acende a região correspondente no diagrama.
+  const regionKeyOf = (target) =>
+    target.closest?.("[data-region]")?.dataset.region ||
+    target.closest?.(".answer-row")?.dataset.row ||
+    null;
+  $("game-screen").addEventListener("focusin", (event) => {
+    const key = regionKeyOf(event.target);
+    if (key) SD.render.highlightRegion(key, true);
+  });
+  $("game-screen").addEventListener("focusout", (event) => {
+    if (regionKeyOf(event.target)) SD.render.highlightRegion(null, false);
+  });
+  ["answer-fields", "venn"].forEach((id) => {
+    $(id).addEventListener("pointerover", (event) => {
+      const key = regionKeyOf(event.target);
+      if (key) SD.render.highlightRegion(key, true);
+    });
+    $(id).addEventListener("pointerleave", () => {
+      const focused = regionKeyOf(document.activeElement || document.body);
+      SD.render.highlightRegion(focused, Boolean(focused));
+    });
   });
 
   // Ao voltar de uma aba em segundo plano, recalcula o prazo antes de continuar.

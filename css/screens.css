@@ -13,7 +13,7 @@
   gap: 10px;
   align-items: center;
   margin-bottom: 25px;
-  font-size: 9px;
+  font-size: var(--text-label);
   color: var(--cyan);
 }
 .tiny-line {
@@ -22,14 +22,21 @@
   background: var(--cyan);
 }
 .hero h1 {
-  font-size: clamp(55px, 5.8vw, 86px);
-  line-height: 1.015;
-  letter-spacing: -0.065em;
-  margin-bottom: 25px;
+  font-size: clamp(55px, 5.8vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin-bottom: 28px;
+}
+/* Cada linha do título é um bloco; com ou sem animação, a quebra é a mesma. */
+.title-line {
+  display: block;
+}
+.hero h1 em {
+  letter-spacing: -0.035em;
 }
 .hero-description {
-  max-width: 350px;
-  font-size: 15px;
+  max-width: 420px;
+  font-size: var(--text-lead);
   line-height: 1.8;
   color: var(--muted);
 }
@@ -49,9 +56,10 @@
   min-height: 46px;
   padding: 12px 20px;
   border: 1px solid transparent;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 .button.primary {
   background: var(--cyan);
@@ -95,8 +103,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 10px;
-  color: #8190a9;
+  font-size: 12px;
+  color: #8f9db5;
   line-height: 1.6;
   margin-top: 35px;
 }
@@ -148,8 +156,8 @@
   justify-content: space-between;
   gap: 10px;
   margin: 0 23px;
-  font-size: 8px;
-  letter-spacing: 0.11em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   color: #8195b1;
 }
 .art-top {
@@ -175,7 +183,8 @@
   gap: 7px;
 }
 .art-bottom span:last-child {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
   color: #c2d0e4;
   letter-spacing: 0.08em;
 }
@@ -183,7 +192,8 @@
   position: absolute;
   bottom: 26%;
   left: 0;
-  transform: translateX(-20%) rotate(-12deg);
+  transform: translateX(-20%) translate(calc(var(--tilt-x, 0) * 10px), calc(var(--tilt-y, 0) * 8px))
+    rotate(-12deg);
   background: var(--yellow);
   color: #263044;
   padding: 20px 23px 14px;
@@ -235,10 +245,11 @@
   border-right: 1px solid var(--line);
 }
 .journey-intro .eyebrow {
-  font-size: 8px;
+  font-size: 10px;
 }
 .journey-intro strong {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 17px;
   line-height: 1.4;
   font-weight: 600;
 }
@@ -246,20 +257,21 @@
   border-right: 1px solid var(--line);
 }
 .journey-item h2 {
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: -0.01em;
-  margin: 0 0 7px;
+  margin: 0 0 5px;
 }
 .journey-item p {
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
   margin: 0;
 }
 .journey-number {
-  font-size: 18px;
+  font-size: 20px;
   white-space: nowrap;
   color: var(--cyan);
-  font-family: Consolas, monospace;
+  font-family: var(--font-mono);
   letter-spacing: -1px;
 }
 .journey-icon {
@@ -275,11 +287,11 @@
   padding: 30px 0;
 }
 .team-footer > .eyebrow {
-  font-size: 8px;
-  max-width: 110px;
+  font-size: 10px;
+  max-width: 120px;
 }
 .team-footer p {
-  font-size: 9px;
+  font-size: 13px;
   color: #92a1b9;
   margin: 0;
   line-height: 1.9;
@@ -291,7 +303,7 @@
   color: #4d647f;
 }
 .team-footer .nav-link {
-  font-size: 10px;
+  font-size: 13px;
   white-space: nowrap;
 }
 /* Manual e teoria: conteúdo em cartões, com largura menor para leitura confortável. */
@@ -304,8 +316,11 @@
   background: none;
   border: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   padding: 7px 0;
+}
+.back-link:hover {
+  color: var(--cyan);
 }
 .info-screen > .eyebrow {
   margin: 30px 0 14px;
@@ -317,7 +332,7 @@
   margin-bottom: 25px;
 }
 .intro {
-  font-size: 16px;
+  font-size: var(--text-lead);
   color: var(--muted);
   max-width: 650px;
   line-height: 1.8;
@@ -336,7 +351,7 @@
 }
 .info-card p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-body);
   margin-bottom: 12px;
 }
 .info-card p:last-child {
@@ -348,7 +363,7 @@
 .step-number {
   font-size: 32px;
   color: var(--cyan);
-  font-family: Consolas, monospace;
+  font-family: var(--font-mono);
   display: block;
   margin-bottom: 20px;
 }
@@ -373,13 +388,13 @@
 }
 .formula-banner p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 .formula-banner strong {
   color: var(--cyan);
-  font-family: Consolas, monospace;
-  font-size: 17px;
+  font-family: var(--font-mono);
+  font-size: 18px;
 }
 .info-two-col {
   display: grid;
@@ -408,7 +423,7 @@
   border-radius: 9px;
   margin-bottom: 19px;
   font-size: 18px;
-  font-family: Consolas, monospace;
+  font-family: var(--font-mono);
 }
 .theory-card small {
   display: block;
@@ -416,7 +431,7 @@
   padding-top: 13px;
   margin-top: 15px;
   color: var(--yellow);
-  font-size: 12px;
+  font-size: 13px;
 }
 .theory-example {
   display: grid;

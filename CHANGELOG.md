@@ -2,6 +2,28 @@
 
 Todas as mudanças relevantes do Set Detective são registradas neste arquivo.
 
+## [2.1.0] — 2026-12-06
+
+### Adicionado
+
+- Cena de abertura animada em três tempos: os conjuntos se desenham, se cruzam e a lupa encontra a interseção.
+- Regiões exatas do diagrama de Venn que acendem ao focar ou passar o ponteiro no campo correspondente.
+- Carimbo "Resolvido", "Revisar" ou "Tempo esgotado" sobre o diagrama e "Caso encerrado" no relatório.
+- Contagem animada da pontuação, do valor do caso e dos números do relatório.
+- Revelação na rolagem, entrada em sequência dos cartões e painéis, tremor nos campos errados e microinterações nos botões.
+- Módulos `js/ui/motion.js` e `css/motion.css`.
+
+### Alterado
+
+- Sistema tipográfico com tokens: títulos com destaque em serifa itálica, números em fonte monoespaçada tabular e escala mínima de 11 px para rótulos e 13 px para leitura (antes havia textos de 5,5 a 10 px).
+- Tokens de duração e curvas de movimento compartilhados.
+- Fundo com malha milimetrada e luz ambiente que acompanha o ponteiro na abertura.
+
+### Corrigido
+
+- Título da abertura no celular juntava palavras ("Detective:The", "MissingCount") ao esconder a quebra de linha.
+- Foco programático nos títulos exibia a caixa branca padrão do navegador.
+
 ## [2.0.0] — 2026-12-05
 
 ### Adicionado

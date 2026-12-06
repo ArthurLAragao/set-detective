@@ -7,7 +7,7 @@
     padding-bottom: 75px;
   }
   .hero h1 {
-    font-size: 91px;
+    font-size: 96px;
   }
   .hero-description {
     font-size: 17px;
@@ -16,13 +16,10 @@
     font-size: 10px;
   }
   .journey-item p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .journey-item h2 {
-    font-size: 15px;
-  }
-  .team-footer p {
-    font-size: 10px;
+    font-size: 17px;
   }
 }
 /* Tablets e notebooks pequenos: a grade do jogo vira duas colunas. */
@@ -41,7 +38,7 @@
     font-size: 64px;
   }
   .hero-copy > .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
   }
   .art-note {
     font-size: 15px;
@@ -54,10 +51,10 @@
     gap: 12px;
   }
   .journey-number {
-    font-size: 15px;
+    font-size: 17px;
   }
   .journey-item p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .team-footer {
     grid-template-columns: 125px 1fr;
@@ -136,9 +133,9 @@
     height: 36px;
     border-radius: 10px;
   }
+  /* O subtítulo da marca ficaria ilegível abaixo de 9 px; no celular ele sai. */
   .brand small {
-    font-size: 5.5px;
-    letter-spacing: 1.1px;
+    display: none;
   }
   .site-header nav {
     gap: 18px;
@@ -161,17 +158,14 @@
     padding: 40px 0 35px;
   }
   .hero h1 {
-    font-size: clamp(54px, 11vw, 79px);
-  }
-  .hero h1 br:last-of-type {
-    display: none;
+    font-size: clamp(48px, 13vw, 79px);
   }
   .hero-description {
     font-size: 15px;
     max-width: 390px;
   }
   .hero-copy > .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
     margin-bottom: 21px;
   }
   .hero-footnote {
@@ -193,7 +187,7 @@
   }
   .art-top,
   .art-bottom {
-    font-size: 7px;
+    font-size: 9px;
     margin: 0 17px;
   }
   .journey-strip {
@@ -211,10 +205,10 @@
     border-bottom: 1px solid var(--line);
   }
   .journey-item h2 {
-    font-size: 12px;
+    font-size: 14px;
   }
   .journey-item p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .team-footer {
     display: block;
@@ -226,7 +220,7 @@
     margin-bottom: 10px;
   }
   .team-footer p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .instructions-grid {
     grid-template-columns: 1fr;
@@ -243,7 +237,7 @@
     padding: 22px;
   }
   .theory-card p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .theory-card h2 {
     font-size: 17px;
@@ -269,7 +263,7 @@
     font-size: 25px;
   }
   .game-topline .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
   }
   .game-stats {
     display: grid;
@@ -289,7 +283,7 @@
     border-left: 0;
   }
   .stat > span {
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1.4;
   }
   .stat strong {
@@ -313,7 +307,7 @@
     padding-top: 23px;
   }
   .mission-track li {
-    font-size: 8px;
+    font-size: 11px;
     gap: 5px;
   }
   .game-grid {
@@ -338,7 +332,7 @@
     margin-bottom: 15px;
   }
   .clues li {
-    font-size: 10px;
+    font-size: 12px;
     gap: 8px;
     padding: 9px 0;
   }
@@ -377,7 +371,7 @@
     left: 69% !important;
   }
   .region-field .region-short {
-    font-size: 7px;
+    font-size: 8px;
     line-height: 1.4;
   }
   .answer-panel form {
@@ -390,7 +384,7 @@
   }
   .answer-row {
     min-height: 44px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .answer-row input {
     width: 56px;
@@ -458,7 +452,7 @@
     gap: 7px;
   }
   .result-breakdown span {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   .explanation {
@@ -468,13 +462,13 @@
     font-size: 14px;
   }
   .solution-grid span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .union-row {
     margin: 7px 15px 0;
   }
   .diagram-tip {
-    font-size: 9px;
+    font-size: 11px;
   }
   .stat.timer-stat {
     min-width: 0;
@@ -496,10 +490,6 @@
     font-size: 10px;
     white-space: nowrap;
   }
-  .brand small {
-    font-size: 5px;
-    letter-spacing: 0.6px;
-  }
   .brand {
     gap: 7px;
     font-size: 18px;
@@ -509,10 +499,11 @@
     height: 30px;
   }
   .hero h1 {
-    font-size: clamp(44px, 14.8vw, 51px);
+    font-size: clamp(42px, 13.4vw, 52px);
   }
   .hero-copy > .eyebrow {
-    font-size: 7px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
   }
   .game-topline {
     gap: 8px;
@@ -542,7 +533,7 @@
     font-size: 17px;
   }
   .region-field .region-short {
-    font-size: 6.5px;
+    font-size: 7.5px;
   }
   .theory-grid {
     grid-template-columns: 1fr;
@@ -568,16 +559,21 @@
   }
   .feedback,
   .hint-area {
-    font-size: 12px;
+    font-size: 14px;
   }
   .clues li {
-    font-size: 11px;
-  }
-  .clue-panel > p {
     font-size: 13px;
   }
+  .clue-panel > p {
+    font-size: 14px;
+  }
   .diagram-tip {
-    font-size: 10px;
+    font-size: 12px;
+  }
+  .case-stamp {
+    font-size: 11px;
+    border-width: 2px;
+    padding: 4px 8px 3px;
   }
 }
 /* Abaixo de 480 px, respostas e ações ficam em coluna única para evitar aperto. */

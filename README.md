@@ -107,7 +107,8 @@ A **precisão** é o número de verificações corretas dividido pelo total de v
 - Diálogos nativos com fechamento por `Esc` e retorno de foco ao gatilho.
 - Mensagens de status e avisos de tempo anunciados com `aria-live`.
 - Navegação por teclado no início, nas missões, nas dicas e no desafio.
-- Respeito à preferência de **movimento reduzido**.
+- Respeito à preferência de **movimento reduzido**: sem animações, com todo o conteúdo visível desde o início.
+- Ao focar um campo, a região correspondente acende no diagrama de Venn (também com movimento reduzido).
 - Suporte a **alto contraste** (`forced-colors`) e aviso quando o JavaScript está desativado.
 - Controles de toque com alvo mínimo de **44 px** nos layouts móveis.
 - Layout verificado em larguras de **320, 390 e 760 px**, sem rolagem horizontal.
@@ -158,6 +159,7 @@ set-detective/
 │   ├── screens.css             # Início, instruções e teoria
 │   ├── game.css                # Diagrama, campos, dicas, feedback e relógio
 │   ├── results.css             # Relatório final
+│   ├── motion.css              # Coreografia de animações e microinterações
 │   └── responsive.css          # Ajustes por largura e movimento reduzido
 ├── js/
 │   ├── core/                   # Matemática, tempo, desafios, feedback e pontuação
@@ -166,6 +168,7 @@ set-detective/
 │   ├── services/clock.js       # Relógio baseado em timestamps
 │   ├── ui/dom.js               # Utilitários DOM e foco
 │   ├── ui/dialogs.js           # Controle dos diálogos nativos
+│   ├── ui/motion.js            # Revelação na rolagem, inclinação do quadro e contadores
 │   ├── ui/render.js            # Renderização das telas
 │   └── app.js                  # Orquestração e eventos
 ├── docs/
