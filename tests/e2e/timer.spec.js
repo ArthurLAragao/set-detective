@@ -1,3 +1,7 @@
+/**
+ * Comportamento do relógio no desafio: duração por quantidade de conjuntos,
+ * aviso de 10 segundos, expiração e troca de caso.
+ */
 const { test, expect } = require("@playwright/test");
 const { MISSIONS, installSeed, solveMission, startGame } = require("./helpers.cjs");
 

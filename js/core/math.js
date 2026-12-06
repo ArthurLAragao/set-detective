@@ -1,7 +1,8 @@
 /**
- * Núcleo matemático do Set Detective.
- * Funções puras: não acessam DOM, estado do jogador ou APIs do navegador.
- * As regiões ab, ac e bc excluem a interseção tripla.
+ * Regras matemáticas puras do Set Detective.
+ * Este módulo não acessa DOM, estado da partida nem APIs do navegador.
+ * Convenção importante: as regiões ab, ac e bc guardam somente quem pertence
+ * àquele par, sem a interseção tripla; quem está nos três fica na região abc.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -13,6 +14,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  // Posições percentuais usadas para colocar os campos sobre o diagrama de Venn.
   const REGIONS = {
     a: { short: "Só A", xy2: [27, 48], xy3: [29, 27] },
     b: { short: "Só B", xy2: [73, 48], xy3: [71, 27] },
@@ -24,6 +26,7 @@
     none: { short: "Nenhum", xy2: [87, 86], xy3: [89, 88] },
   };
 
+  // Valores centralizados para evitar divergência entre jogo, textos e testes.
   const SCORE = Object.freeze({
     missionBase: 300,
     missionMinimum: 100,
@@ -33,6 +36,7 @@
     maximum: 1400,
   });
 
+  // Tempos em milissegundos; o desafio ganha mais tempo quando há três conjuntos.
   const TIMING = Object.freeze({
     missionDurationMs: 0,
     challengeTwoSetDurationMs: 60000,
@@ -41,21 +45,24 @@
     tickIntervalMs: 200,
   });
 
-  /** Casos de dois conjuntos mantêm 60s; os de três recebem 90s. */
+  /** Retorna 90 s para três conjuntos e 60 s para os demais casos. */
   function challengeDurationMsFor(count) {
     return count === 3 ? TIMING.challengeThreeSetDurationMs : TIMING.challengeTwoSetDurationMs;
   }
 
   const sum = (values) => values.reduce((total, value) => total + value, 0);
 
-  /** Lista as regiões que o jogador deve preencher em um problema. */
+  /** Lista, na ordem exibida, as regiões que o jogador deve preencher. */
   function keysFor(count) {
     return count === 2
       ? ["a", "ab", "b", "none"]
       : ["a", "b", "c", "ab", "ac", "bc", "abc", "none"];
   }
 
-  /** Calcula universo, união e totais de cada conjunto a partir das regiões. */
+  /**
+   * Recebe as regiões exclusivas e deriva as pistas exibidas ao jogador:
+   * universo, união e totais de cada conjunto e de cada interseção.
+   */
   function derive(count, regions) {
     const r = { c: 0, ac: 0, bc: 0, abc: 0, ...regions };
     const union = sum(
@@ -79,7 +86,10 @@
     };
   }
 
-  /** Converte a resposta digitada em inteiro válido dentro do universo. */
+  /**
+   * Converte a resposta em inteiro não negativo dentro do universo.
+   * Retorna null para vazio, texto, número decimal ou valor fora do intervalo.
+   */
   function parseAnswer(value, max) {
     const text = String(value ?? "").trim();
     if (!/^\d+$/.test(text)) return null;
@@ -87,7 +97,7 @@
     return Number.isSafeInteger(number) && number >= 0 && number <= max ? number : null;
   }
 
-  /** Avalia uma missão completa ou a resposta final de um desafio. */
+  /** Confere todas as regiões de uma missão ou apenas a resposta final do desafio. */
   function assess(problem, values, challenge = false) {
     if (challenge) {
       const parsed = parseAnswer(values.final, problem.universe);
@@ -109,7 +119,7 @@
     };
   }
 
-  /** Pontuação da missão ao ser resolvida corretamente. */
+  /** Calcula o valor final da missão, sempre respeitando o piso de 100 pontos. */
   const missionPoints = (errors, hints) =>
     Math.max(
       SCORE.missionMinimum,

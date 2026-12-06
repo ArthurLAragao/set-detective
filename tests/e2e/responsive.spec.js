@@ -1,6 +1,11 @@
+/**
+ * Responsividade em 320, 390 e 760 px.
+ * Exige ausência de rolagem horizontal e alvos de toque com pelo menos 44 px.
+ */
 const { test, expect } = require("@playwright/test");
 const { MISSIONS, installSeed, solveMission, startGame } = require("./helpers.cjs");
 
+/** Lista botões e campos visíveis menores que o alvo mínimo de acessibilidade. */
 async function smallTargets(page) {
   return page.evaluate(() =>
     [...document.querySelectorAll("button, input")]

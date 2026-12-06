@@ -1,4 +1,4 @@
-/** Cálculos de pontuação, precisão e resumo final. */
+/** Reúne os cálculos usados no relatório final da partida. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(require("./time.js"));
@@ -11,15 +11,17 @@
 
   const { formatDuration } = time;
 
+  /** Calcula a precisão em porcentagem; sem tentativas, retorna zero. */
   function accuracy(attempts, hits) {
     return attempts ? Math.round((hits / attempts) * 100) : 0;
   }
 
+  /** Escolhe a melhor missão por pontos e, em caso de empate, pelo menor tempo. */
   function bestMission(missions) {
     return [...missions].sort((a, b) => b.points - a.points || a.time - b.time)[0] || null;
   }
 
-  /** Consolida o estado final em dados prontos para a tela de resultados. */
+  /** Consolida o estado da sessão em dados prontos para a tela de resultados. */
   function buildResultsSummary(state) {
     const finalAccuracy = accuracy(state.attempts, state.hits);
     const best = bestMission(state.completedMissions);

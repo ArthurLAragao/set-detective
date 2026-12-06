@@ -1,3 +1,7 @@
+/**
+ * Testes de unidade dos módulos puros: matemática, tempo, geração de desafios,
+ * feedback e conteúdo educativo. Não dependem de navegador nem de servidor.
+ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -7,6 +11,7 @@ const { makeChallenge, makeChallengeSet } = require("../js/core/challenge.js");
 const feedback = require("../js/core/feedback.js");
 const { MISSIONS, CONTEXTS, THEORY } = require("../js/data/content.js");
 
+/** Gera números reproduzíveis para que os testes não dependam do acaso. */
 function seededRng(seed = 123456789) {
   let state = seed >>> 0;
   return () => {
@@ -15,6 +20,7 @@ function seededRng(seed = 123456789) {
   };
 }
 
+/** Monta um preenchimento completo do caso, opcionalmente alterando os valores. */
 function fullMissionValues(problem, transform = (value) => value) {
   const values = {};
   [...math.keysFor(problem.count), "union"].forEach((key) => {

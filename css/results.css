@@ -1,4 +1,6 @@
-/* Resultados, dialogos e animacoes. */
+/* Relatório final, diálogos, link de salto e animações de celebração. */
+
+/* Relatório: leitura centralizada, com destaque para a pontuação total. */
 .results-screen {
   text-align: center;
   padding: 60px 0;
@@ -21,6 +23,7 @@
 .results-screen .intro {
   margin: 0 auto 35px;
 }
+/* Indicadores principais: pontos, precisão e melhor missão. */
 .result-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -58,6 +61,7 @@
   font-size: 11px;
   color: var(--muted);
 }
+/* Detalhamento por missão e bloco do desafio final. */
 .result-breakdown {
   max-width: 1000px;
   margin: 0 auto 20px;
@@ -89,6 +93,7 @@
   justify-content: center;
   align-items: center;
 }
+/* Diálogos nativos: ajuda rápida e confirmação de dica. */
 dialog {
   border: 1px solid #485d77;
   border-radius: 20px;
@@ -169,6 +174,7 @@ dialog h2 {
   flex-wrap: wrap;
   margin-top: 20px;
 }
+/* Conteúdo apenas para leitores de tela e atalho de foco. */
 .sr-only {
   position: absolute !important;
   width: 1px;
@@ -193,6 +199,7 @@ dialog h2 {
 .skip-link:focus {
   top: 10px;
 }
+/* Confetes decorativos: não capturam clique e somem após a animação. */
 .celebration {
   position: fixed;
   inset: 0;

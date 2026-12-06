@@ -1,3 +1,7 @@
+/**
+ * Partida completa e navegação por teclado.
+ * Usa relógio simulado e semente fixa para validar a pontuação máxima de 1.400.
+ */
 const { test, expect } = require("@playwright/test");
 const {
   CHALLENGES,

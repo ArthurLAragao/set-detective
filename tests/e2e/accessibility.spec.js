@@ -1,6 +1,11 @@
+/**
+ * Acessibilidade automatizada com axe e verificação manual de foco.
+ * Cobre WCAG A/AA nas telas, nos diálogos e na explicação.
+ */
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+/** Executa o axe com as regras WCAG 2.0 e 2.1 níveis A e AA. */
 async function scan(page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])

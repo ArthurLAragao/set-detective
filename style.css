@@ -1,4 +1,8 @@
-/* Entrada de estilos: identidade visual organizada em camadas. */
+/*
+ * Entrada dos estilos.
+ * A ordem importa: base define tokens e componentes; telas, jogo e resultados
+ * constroem sobre ela; responsive aplica os ajustes por último.
+ */
 @import url("css/base.css");
 @import url("css/screens.css");
 @import url("css/game.css");

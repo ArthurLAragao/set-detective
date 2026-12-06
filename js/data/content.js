@@ -1,6 +1,7 @@
 /**
- * Conteúdo educacional do jogo: missões, teoria e contextos do desafio.
- * Nenhuma solução deve ser alterada sem revisar também as pistas e explicações.
+ * Fonte única do conteúdo educacional: missões, teoria e contextos do desafio.
+ * Ao alterar uma solução, revise também as pistas, os rótulos, as dicas e a
+ * explicação correspondente para manter o caso coerente.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -14,6 +15,7 @@
 
   const { derive } = math;
 
+  // Missões guiadas, em ordem. Cada solução é derivada das regiões disjuntas.
   const MISSIONS = [
     {
       ...derive(2, { a: 15, ab: 10, b: 8, none: 7 }),
@@ -118,6 +120,7 @@
     },
   ];
 
+  // Cartões da tela de teoria, renderizados dinamicamente por renderTheory.
   const THEORY = [
     {
       symbol: "{ }",
@@ -177,6 +180,7 @@
     },
   ];
 
+  // Contextos reutilizados na geração dos cinco casos finais.
   const CONTEXTS = [
     {
       title: "Intervalo cultural",

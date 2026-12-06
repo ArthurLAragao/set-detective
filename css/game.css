@@ -1,7 +1,9 @@
-/* Painel de investigação e campos sincronizados do diagrama. */
+/* Tela de investigação: cabeçalho do caso, diagrama, respostas e dicas. */
 .game-screen {
   padding: 28px 0 35px;
 }
+
+/* Cabeçalho do caso: título, pontuação, valor e relógio. */
 .game-topline {
   display: flex;
   justify-content: space-between;
@@ -82,6 +84,7 @@
   color: var(--cyan);
   font-size: 17px;
 }
+/* Trilha de progresso entre as três missões e o desafio final. */
 .mission-track {
   list-style: none;
   display: flex;
@@ -110,6 +113,7 @@
   border-color: #72ebd970;
   color: #bbd9d5;
 }
+/* Grade principal: evidências, diagrama e painel de respostas. */
 .game-grid {
   display: grid;
   grid-template-columns: minmax(210px, 0.83fr) minmax(380px, 1.8fr) minmax(240px, 0.95fr);
@@ -147,6 +151,7 @@
   color: #bac7dc;
   white-space: nowrap;
 }
+/* Coluna de evidências: história, pistas confirmadas e nota do detetive. */
 .clue-panel > h2 {
   margin: 24px 20px 12px;
   font-size: 22px;
@@ -226,6 +231,7 @@
   line-height: 1.7;
   margin: 0;
 }
+/* Diagrama de Venn: os campos ficam sobre as regiões, com o total da união abaixo. */
 .diagram-caption {
   text-align: center;
   padding: 22px 15px 0;
@@ -408,6 +414,7 @@ input:disabled {
   color: var(--cyan);
   margin-right: 5px;
 }
+/* Painel de dedução: campos sincronizados, verificação, dica e feedback. */
 .answer-panel > h2 {
   font-size: 21px;
   margin: 23px 20px 17px;
@@ -472,6 +479,7 @@ input:disabled {
   padding: 10px 13px;
   margin-bottom: 8px;
 }
+/* Feedback e dicas usam cor e texto; nunca dependem só da cor para comunicar. */
 .feedback {
   margin: 10px 18px 18px;
   padding: 13px;
@@ -542,6 +550,7 @@ input:disabled {
   font-size: 9px;
   color: #9cacbf;
 }
+/* Rodapé da investigação: voltar, dica, verificar e avançar. */
 .game-bottom {
   display: flex;
   justify-content: space-between;
@@ -564,6 +573,7 @@ input:disabled {
   color: #8a9bb7;
   font-size: 10px;
 }
+/* No desafio, a pergunta substitui a lista de campos e aceita só uma resposta. */
 .challenge-question {
   border-top: 1px solid var(--line);
   padding-top: 17px;
@@ -599,6 +609,7 @@ input:disabled {
   color: var(--muted);
   margin: 0 0 13px;
 }
+/* Explicação pós-tentativa: solução, fórmula e todas as regiões disjuntas. */
 .explanation {
   margin-top: 20px;
   border: 1px solid #72ebd94d;

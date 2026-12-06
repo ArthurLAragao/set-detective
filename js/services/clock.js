@@ -1,6 +1,7 @@
 /**
  * Cronômetro baseado em timestamps reais.
- * O intervalo apenas atualiza a tela; o prazo é conferido com Date.now().
+ * O intervalo de 200 ms só atualiza a interface; quem confere o prazo é
+ * Date.now(), evitando atraso acumulado quando a aba fica ocupada.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -43,6 +44,7 @@
       }
     }
 
+    /** Produz uma leitura imutável do estado atual para a interface e os testes. */
     function snapshot() {
       const current = now();
       const liveElapsed = running && mode === "up" ? elapsedMs + (current - startedAt) : elapsedMs;
@@ -60,6 +62,7 @@
       };
     }
 
+    /** Encerra o relógio uma única vez e avisa quem estiver observando. */
     function finishExpired(snap) {
       if (expired) return;
       expired = true;
@@ -69,6 +72,7 @@
       onExpire(snap);
     }
 
+    /** Emite atualizações só quando o texto, o estado de urgência ou a execução mudam. */
     function emit(force = false) {
       const snap = snapshot();
       const key = `${snap.display}|${snap.urgent}|${snap.running}`;
@@ -92,6 +96,7 @@
       }
     }
 
+    /** Inicia ou retoma a contagem a partir do ponto em que ela parou. */
     function start() {
       if (running || expired) return;
       if (mode === "down" && remainingMs <= 0) return;
@@ -104,6 +109,7 @@
       }
     }
 
+    /** Congela o tempo atual para retomada posterior. */
     function pause() {
       if (!running) return;
       const current = now();
@@ -117,7 +123,7 @@
       if (mode === "down" && remainingMs <= 0) finishExpired(snap);
     }
 
-    /** Reinicia sem disparar callbacks de expiração do caso anterior. */
+    /** Prepara um novo caso sem disparar a expiração do caso anterior. */
     function reset({ mode: nextMode = "up", duration = 0 } = {}) {
       clearTimer();
       mode = nextMode === "down" ? "down" : "up";
@@ -133,16 +139,18 @@
       emit(true);
     }
 
-    /** Confere o prazo após a aba voltar ao primeiro plano. */
+    /** Recalcula o prazo quando a aba volta ao primeiro plano ou fica visível. */
     function refresh() {
       emit();
     }
 
+    /** Devolve o tempo decorrido na missão, incluindo o trecho em andamento. */
     function getElapsedMs() {
       if (!running || mode !== "up") return elapsedMs;
       return elapsedMs + (now() - startedAt);
     }
 
+    /** Interrompe definitivamente o relógio sem disparar novos eventos. */
     function stop() {
       clearTimer();
       running = false;

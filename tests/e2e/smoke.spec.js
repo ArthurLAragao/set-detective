@@ -1,3 +1,7 @@
+/**
+ * Verificação rápida de carregamento pelo servidor local e por file://.
+ * Confirma que a abertura funciona nos dois modos de execução do jogo.
+ */
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { test, expect } = require("@playwright/test");

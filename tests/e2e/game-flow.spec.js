@@ -1,3 +1,7 @@
+/**
+ * Fluxos educacionais da missão: acerto, erro, validação e dicas.
+ * Também garante que nenhum erro de JavaScript chega ao console da página.
+ */
 const { test, expect } = require("@playwright/test");
 
 test("inicia a investigação e resolve a primeira missão", async ({ page }) => {

@@ -1,4 +1,6 @@
-/* Tablet: o diagrama continua amplo; o painel de respostas passa para baixo. */
+/* Adaptações de layout por largura, do desktop amplo ao celular estreito. */
+
+/* Telas muito largas recebem mais respiro e tipografia um pouco maior. */
 @media (min-width: 1600px) {
   .hero {
     padding-top: 80px;
@@ -23,6 +25,7 @@
     font-size: 10px;
   }
 }
+/* Tablets e notebooks pequenos: a grade do jogo vira duas colunas. */
 @media (max-width: 1150px) {
   main {
     padding: 0 28px;
@@ -113,6 +116,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* Celulares e tablets em retrato: tudo empilha em uma coluna e os alvos crescem. */
 @media (max-width: 760px) {
   main {
     padding: 0 20px;
@@ -476,6 +480,7 @@
     min-width: 0;
   }
 }
+/* Telas de 320 a 390 px: reduz rótulos e impede quebra do cabeçalho. */
 @media (max-width: 390px) {
   .site-header {
     gap: 8px;
@@ -546,6 +551,7 @@
     font-size: 13px;
   }
 }
+/* Diálogos e textos auxiliares recebem alvos maiores no celular. */
 @media (max-width: 760px) {
   dialog {
     padding: 22px;
@@ -574,6 +580,7 @@
     font-size: 10px;
   }
 }
+/* Abaixo de 480 px, respostas e ações ficam em coluna única para evitar aperto. */
 @media (max-width: 480px) {
   .mission-track {
     display: grid;
@@ -602,6 +609,7 @@
     width: 100%;
   }
 }
+/* Quem prefere movimento reduzido não recebe animações nem rolagem suave. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
