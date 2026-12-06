@@ -200,3 +200,46 @@ main {
 main:focus {
   outline: 0;
 }
+.noscript {
+  margin: 16px 20px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--yellow);
+  border-radius: 12px;
+  background: #f3da7914;
+  color: var(--text);
+  font-size: 14px;
+}
+@media (forced-colors: active) {
+  .button,
+  .nav-link,
+  .help-button,
+  .close-button,
+  .back-link,
+  .region-field input,
+  .answer-row input,
+  .union-input,
+  .final-answer {
+    border: 1px solid ButtonText;
+  }
+  .panel,
+  .info-card,
+  .journey-intro,
+  .journey-item,
+  .case-art,
+  .feedback,
+  .hint-area,
+  .timer-bar {
+    border: 1px solid CanvasText;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  .region-field input:focus-visible,
+  .answer-row input:focus-visible {
+    outline-color: Highlight;
+  }
+  .feedback.error,
+  .feedback.success {
+    border-style: double;
+  }
+}
