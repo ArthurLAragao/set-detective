@@ -3,7 +3,7 @@
   "use strict";
 
   const SD = window.SD;
-  const { $, setFeedback, scrollToTop, focusMain } = SD.dom;
+  const { $, setFeedback, scrollToTop, focusScreenHeading, focusExplanation } = SD.dom;
   const { MISSIONS, CONTEXTS, THEORY } = SD.data;
   const session = SD.session.createSession({ missions: MISSIONS, contexts: CONTEXTS });
   const app = { screen: "start", returnScreen: "start", values: {} };
@@ -64,7 +64,7 @@
     }
 
     scrollToTop();
-    focusMain();
+    focusScreenHeading(name);
     if (name === "game" && !session.state.resolved && !help.isOpen() && !hintDialog.isOpen()) {
       clock.start();
     }
@@ -98,6 +98,7 @@
     SD.render.renderScore(session.state.score);
     setFeedback(SD.feedback.buildChallengeFeedback({ timedOut: true }), "error");
     SD.render.showExplanation(problem, session.state.stage, "Toda pista ensina alguma coisa.");
+    focusExplanation();
   }
 
   function verifyMission(problem) {
@@ -122,6 +123,7 @@
         "success"
       );
       SD.render.showExplanation(problem, session.state.stage, "Uma contagem impecável.");
+      focusExplanation();
       SD.render.celebrate();
       return;
     }
@@ -155,6 +157,7 @@
       session.state.stage,
       diagnosis.correct ? "Mais um mistério resolvido." : "Toda pista ensina alguma coisa."
     );
+    focusExplanation();
     if (diagnosis.correct) SD.render.celebrate();
   }
 
@@ -226,7 +229,7 @@
     }
     prepareCase();
     scrollToTop();
-    focusMain();
+    focusScreenHeading("game");
     clock.start();
   }
 
