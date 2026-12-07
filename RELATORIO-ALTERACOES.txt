@@ -1,0 +1,670 @@
+================================================================================
+RELATÓRIO DE ALTERAÇÕES
+Set Detective: The Missing Count
+================================================================================
+
+Data do relatório: 07/12/2026
+Repositório: https://github.com/ArthurLAragao/set-detective
+Site publicado: https://arthurlaragao.github.io/set-detective/
+
+Base do relatório:
+- Branch de desenvolvimento: develop
+- Commit-base do develop: 133c12b ("merge: comentários revisados em português")
+- Branch publicada: main
+- Commit atual da main/produção: 5d7b12a
+- Versão em produção: 2.1.0
+- Versão no develop antes deste relatório: 2.0.0
+
+Este documento resume todas as frentes alteradas desde o main original (f31e9ff),
+o impacto de cada uma no sistema atual e a situação da publicação. Ele não
+reproduz o diff linha a linha; os anexos listam todos os commits e arquivos
+envolvidos. Para o detalhamento pedagógico e de arquitetura, consulte também
+docs/RELATORIO.md, docs/ARQUITETURA.md e docs/VALIDACAO.md.
+
+================================================================================
+1. RESUMO EXECUTIVO
+================================================================================
+
+O projeto passou de uma aplicação concentrada em um único script para uma
+aplicação estática modular, com regras separadas, testes automatizados, CI,
+acessibilidade, responsividade, documentação e comentários em português.
+
+Até a base deste relatório, foram 23 commits no develop desde o main original,
+incluindo o merge final dos comentários. A main recebeu depois um commit
+adicional de design e movimento (5d7b12a), que é filho do merge do develop e,
+portanto, contém todas as melhorias anteriores.
+
+O jogo continua sem backend, sem banco de dados, sem build e sem persistência
+local. O estado da partida existe apenas em memória e é perdido ao recarregar a
+página. A publicação é estática pelo GitHub Pages.
+
+Situação na base analisada:
+- O site no ar está na versão 2.1.0 e já contém as melhorias do develop.
+- O develop está um commit atrás da main porque ainda não recebeu o design 2.1.0.
+- O push para develop não publica o site sozinho; o GitHub Pages usa a main.
+- ESLint, Prettier, 17 testes Node e 16 testes E2E passaram na última validação.
+
+Este arquivo foi adicionado ao develop depois da análise, em commit próprio de
+documentação. Essa inclusão não altera código, versão ou comportamento do jogo.
+
+================================================================================
+2. ESTADO ATUAL DO GIT E DA PUBLICAÇÃO
+================================================================================
+
+2.1 Branches
+
+develop
+  Commit-base da análise: 133c12b
+  Papel: integração e validação das melhorias.
+  Situação na base: limpo; não contém o commit de design 5d7b12a.
+  Depois da análise: recebeu apenas o commit deste relatório.
+
+main
+  Commit atual: 5d7b12a
+  Papel: fonte do GitHub Pages.
+  Situação: contém todo o develop mais o commit de design/motion 2.1.0.
+
+main original
+  Commit: f31e9ff
+  Papel: linha de base usada neste relatório.
+
+2.2 Publicação
+
+O README documenta que o GitHub Pages publica a branch main, a partir da raiz
+do repositório. O site é estático: não há workflow de deploy definido no
+repositório, apenas o workflow de verificações (CI); o Pages executa o build
+automático da branch configurada.
+
+Consequências práticas:
+- Alterações enviadas apenas para develop não chegam ao site.
+- Alterações que chegam à main são publicadas automaticamente pelo Pages.
+- Pode haver cache do Pages de até aproximadamente 10 minutos.
+- A versão atualmente no ar inclui o merge do develop e o design 2.1.0.
+
+Verificação feita diretamente no site:
+- package.json publicado informa versão 2.1.0.
+- js/app.js publicado contém os comentários novos em português.
+- css/responsive.css publicado contém os comentários novos.
+- js/ui/motion.js está disponível publicamente.
+
+Verificação do GitHub Actions:
+- Workflow "Verificar jogo" no develop (133c12b): concluído com sucesso.
+- Workflow "Verificar jogo" na main (5d7b12a): concluído com sucesso.
+- Workflow "pages build and deployment" na main (5d7b12a): concluído com sucesso.
+
+2.3 Releases e tags
+
+Não existem tags Git nem releases formais publicadas no GitHub até a data deste
+relatório. A versão 2.1.0 está registrada no package.json, no CHANGELOG e no
+commit de design, mas não há tag/release correspondente.
+
+================================================================================
+3. ALTERAÇÕES POR ÁREA
+================================================================================
+
+3.1 Ferramentas, lint, formatação e CI
+
+O que mudou:
+- Configuração do ESLint para JavaScript do jogo, testes e configurações.
+- Prettier para padronização automática.
+- EditorConfig para charset, fim de linha e indentação.
+- Scripts npm para servir o jogo, executar testes, lint, formatação e o check
+  completo.
+- Playwright para testes de navegador.
+- Workflow do GitHub Actions em .github/workflows/checks.yml.
+- O workflow roda em push para main/develop, pull requests e execução manual.
+- O job de qualidade roda ESLint, Prettier e testes Node.
+- O job de navegador instala Chromium, roda os 16 testes E2E e guarda o
+  relatório em caso de falha.
+
+Impacto hoje:
+- O código é validado antes de avançar no fluxo.
+- Regressões de sintaxe, estilo, formatação, matemática e navegador são
+  detectadas automaticamente.
+- Não há impacto no comportamento do jogo em si.
+- O jogo continua sem dependências de runtime; as dependências instaladas são
+  apenas de desenvolvimento e teste.
+
+Arquivos principais:
+- .editorconfig, .prettierrc.json, .prettierignore, .gitignore
+- eslint.config.mjs, playwright.config.cjs
+- package.json, package-lock.json
+- .github/workflows/checks.yml
+- tests/server.cjs
+
+3.2 Arquitetura modular
+
+O que mudou:
+- O script.js monolítico foi removido.
+- O código foi dividido em módulos UMD:
+  - js/core: matemática, tempo, desafios, feedback e pontuação;
+  - js/data: missões, teoria e contextos;
+  - js/state: estado e transições da sessão;
+  - js/services: relógio baseado em timestamps;
+  - js/ui: DOM, diálogos e renderização;
+  - js/app.js: orquestração e eventos.
+- O CSS monolítico foi dividido em camadas:
+  - css/base.css;
+  - css/screens.css;
+  - css/game.css;
+  - css/results.css;
+  - css/responsive.css.
+- O style.css passou a ser apenas a entrada que importa as camadas.
+- O index.html foi atualizado para carregar os módulos com defer.
+- Os módulos UMD funcionam tanto no navegador por script quanto no Node por
+  require, o que permitiu testar as regras sem navegador.
+
+Impacto hoje:
+- As regras matemáticas e de sessão podem ser testadas isoladamente.
+- A separação reduz acoplamento e facilita manutenção.
+- Não há bundler nem etapa de build.
+- A página depende da ordem de carregamento dos scripts; app.js é o último.
+- O jogo continua funcionando por file:// e por servidor estático.
+
+3.3 Validação de respostas
+
+O que mudou:
+- Campos vazios ou malformados são detectados antes da avaliação.
+- A verificação é bloqueada sem descontar pontos.
+- Os campos problemáticos recebem destaque visual e aria-invalid.
+- O foco é levado ao primeiro campo que precisa de correção.
+- A mensagem diferencia campo vazio, formato inválido e resposta incorreta.
+
+Impacto hoje:
+- O estudante não perde pontos por erro de digitação ou campo esquecido.
+- O feedback explica o que preencher antes de tentar novamente.
+- A avaliação matemática só ocorre quando a tentativa é válida.
+
+3.4 Dicas com confirmação de custo
+
+O que mudou:
+- Cada dica nova abre um diálogo de confirmação.
+- O diálogo mostra o custo e o valor do caso antes e depois do desconto.
+- Dicas já reveladas podem ser relidas sem novo custo.
+- Existem até quatro dicas por missão.
+- O valor da missão nunca fica abaixo de 100 pontos.
+- O foco e o relógio são tratados ao abrir e fechar o diálogo.
+
+Impacto hoje:
+- O jogador decide conscientemente antes de gastar pontos.
+- Não há cobrança repetida para consultar uma dica já comprada.
+- O diálogo pausa o relógio enquanto está aberto.
+
+3.5 Feedback educativo por categoria de erro
+
+O que mudou:
+- As respostas são diagnosticadas por tipo de região:
+  - apenas um conjunto;
+  - interseção de dois;
+  - interseção tripla;
+  - união;
+  - fora dos conjuntos.
+- O feedback orienta a revisão pela ideia matemática, sem revelar o gabarito
+  durante a missão.
+- Campos inválidos e campos errados recebem tratamentos diferentes.
+- Após acerto, erro ou tempo esgotado, a explicação mostra a solução completa,
+  a fórmula e as regiões disjuntas.
+
+Impacto hoje:
+- O erro vira aprendizagem em vez de apenas perda de pontos.
+- O estudante precisa reinterpretar as pistas, mas recebe orientação.
+- A solução só é revelada depois que o caso é encerrado.
+
+3.6 Cronômetro adaptativo
+
+O que mudou:
+- O relógio passou a usar timestamps reais, com Date.now(), em vez de confiar
+  apenas no intervalo de atualização.
+- Missões contam o tempo para cima, sem limite.
+- Desafios de dois conjuntos têm 60 segundos.
+- Desafios de três conjuntos têm 90 segundos.
+- Aos 10 segundos, há aviso visual, barra de progresso e anúncio aria-live.
+- O relógio pausa na ajuda, nas dicas e ao sair da tela do jogo.
+- Ao voltar para a aba ou para o jogo, o prazo é recalculado.
+- O tempo esgotado encerra a tentativa do desafio e conta na precisão, mas não
+  soma pontos.
+
+Impacto hoje:
+- O tempo não acumula atraso quando a aba fica ocupada.
+- O desafio é mais justo para casos de três conjuntos.
+- O comportamento é consistente ao trocar de tela ou minimizar o navegador.
+
+3.7 Layout responsivo e CSS em camadas
+
+O que mudou:
+- O CSS foi separado por responsabilidade.
+- Foram tratados breakpoints para desktop amplo, tablet, celular e telas de
+  320 a 390 px.
+- A grade do jogo se reorganiza em duas colunas e depois em uma coluna.
+- Botões e campos visíveis mantêm alvo mínimo de 44 px nos layouts móveis.
+- Ações e respostas se empilham em telas estreitas.
+- O layout foi validado sem rolagem horizontal em 320, 390 e 760 px.
+
+Impacto hoje:
+- O jogo é utilizável em celular e tablet.
+- O diagrama, o painel de respostas e os botões não estouram a largura.
+- A experiência de toque é mais confortável.
+
+3.8 Acessibilidade
+
+O que mudou:
+- Link de salto para o conteúdo principal.
+- Foco programático em títulos de tela, explicação e diálogos.
+- Retorno de foco ao fechar diálogos.
+- Uso de dialog nativo, com fechamento por Esc.
+- Regiões de status com aria-live para feedback e aviso de tempo.
+- aria-invalid e rótulos nos campos.
+- Suporte a forced-colors (alto contraste).
+- Aviso para navegador sem JavaScript.
+- Respeito a prefers-reduced-motion.
+- Alvos de toque de pelo menos 44 px.
+- Teste automatizado com axe-core, sem violações WCAG A/AA nas telas e
+  diálogos avaliados.
+
+Impacto hoje:
+- O fluxo principal pode ser concluído só com teclado.
+- Leitores de tela recebem feedback de erro, dica e tempo.
+- O jogo continua legível em alto contraste e sem animações quando solicitado.
+- A cobertura automatizada não substitui teste com leitores de tela reais ou
+  auditoria manual completa.
+
+3.9 Testes E2E e servidor estático
+
+O que mudou:
+- Adição de servidor estático local sem dependências externas.
+- Configuração do Playwright para Chromium.
+- Testes E2E para:
+  - carregamento por servidor local e por file://;
+  - fluxo completo de três missões e cinco desafios;
+  - pontuação máxima de 1.400;
+  - reinício da partida;
+  - navegação por teclado;
+  - confirmação e releitura de dicas;
+  - pausa e retomada do relógio;
+  - timer de 60/90 segundos, aviso de 10 segundos e tempo esgotado;
+  - validação de campos vazios;
+  - feedback de erro sem gabarito;
+  - responsividade em 320, 390 e 760 px;
+  - acessibilidade com axe e foco.
+- A semente fixa 682 torna previsíveis os cinco desafios.
+- Helpers compartilhados preenchem regiões, resolvem missões e desafios.
+
+Impacto hoje:
+- O fluxo ponta a ponta está protegido contra regressões.
+- O máximo de 1.400 pontos e os tempos são verificados automaticamente.
+- A suíte roda em Chromium; não cobre todos os navegadores nem aparelhos reais.
+
+3.10 Documentação e release
+
+O que mudou:
+- README reescrito, com visão geral, funcionalidades, regras, arquitetura,
+  comandos, testes, acessibilidade e publicação.
+- CHANGELOG com a versão 2.0.0 e, depois, a versão 2.1.0.
+- docs/ARQUITETURA.md com a organização em camadas e decisões técnicas.
+- docs/VALIDACAO.md com os comandos e escopos de validação.
+- docs/RELATORIO.md com 10 seções: contexto, objetivos, matemática, solução,
+  arquitetura, qualidade, acessibilidade, limitações e conclusão.
+- docs/preview.png atualizado com captura real da interface.
+- O README explica que a publicação usa a branch main e a raiz do repositório.
+
+Impacto hoje:
+- O projeto pode ser entendido, executado e validado por outra pessoa.
+- As decisões de arquitetura e as limitações estão registradas.
+- A documentação está em português e acompanha o estado do jogo.
+
+3.11 Revisão de comentários em português
+
+O que mudou:
+- 32 arquivos tiveram comentários revisados:
+  - módulos JavaScript de núcleo, dados, estado, serviço e interface;
+  - app.js;
+  - arquivos CSS;
+  - index.html;
+  - testes Node e E2E;
+  - configurações do ESLint, Playwright e workflow.
+- Comentários vagos ou em inglês foram reescritos para explicar intenção,
+  responsabilidade e consequência.
+- Foram documentadas convenções importantes, como regiões de par excluindo a
+  interseção tripla e o relógio usando timestamps.
+- Nenhuma regra, texto visível, estilo ou comportamento foi alterado.
+- O commit 403e41f foi integrado ao develop pelo merge 133c12b.
+
+Impacto hoje:
+- A leitura e a manutenção do código ficaram mais claras.
+- Não há mudança visual para o jogador.
+- O código publicado contém os comentários porque a main inclui o merge do
+  develop.
+
+================================================================================
+4. ALTERAÇÃO EM PRODUÇÃO FORA DO DEVELOP: DESIGN 2.1.0
+================================================================================
+
+O commit 5d7b12a ("feat(design): animar a abertura, acender regiões do Venn e
+revisar a tipografia"), de autoria de ArthurLAragao, foi aplicado diretamente
+sobre o merge do develop e está na main/produção. Ele não está no develop.
+
+O que mudou:
+- Nova camada css/motion.css e novo módulo js/ui/motion.js.
+- Cena de abertura em três tempos: conjuntos se desenham, se cruzam e a lupa
+  encontra a interseção.
+- Quadro da abertura inclina com o ponteiro.
+- Regiões do diagrama de Venn acendem ao focar ou passar o ponteiro no campo.
+- Carimbos de "Resolvido", "Revisar" e "Tempo esgotado".
+- Contadores animados de pontuação, valor do caso e números do relatório.
+- Revelação na rolagem, entrada de cartões e microinterações nos botões.
+- Tokens de tipografia e movimento; mínimo de 11 px em rótulos.
+- Correção do título do celular que juntava palavras.
+- Correção da caixa branca de foco em títulos.
+- Tudo desativado com prefers-reduced-motion; o conteúdo permanece visível.
+- Versão elevada para 2.1.0; README, CHANGELOG, arquitetura e preview atualizados.
+
+Impacto hoje:
+- O site publicado tem uma experiência visual mais elaborada que o develop.
+- As 16 E2E e os 17 testes Node continuam passando no commit de design.
+- Se alguém publicar diretamente do develop, o design 2.1.0 não estará presente.
+- A próxima integração entre develop e main deve usar merge normal, preservando
+  o commit 5d7b12a. Evite reset ou force push.
+
+================================================================================
+5. IMPACTO CONSOLIDADO NO SISTEMA HOJE
+================================================================================
+
+5.1 Regras e jogabilidade
+
+- Três missões guiadas com universos de 40, 100 e 200.
+- Missão vale 300 pontos, com -30 por erro e -20 por dica nova, piso de 100.
+- Cinco desafios finais gerados com dois ou três conjuntos.
+- Desafio de dois conjuntos: 60 s; de três: 90 s.
+- Uma tentativa válida por desafio; dica gratuita no desafio.
+- Cada acerto de desafio vale 100 pontos.
+- Pontuação máxima de 1.400.
+- A precisão inclui acertos, erros e tempos esgotados.
+- Melhor missão: maior pontuação; empate resolvido pelo menor tempo.
+
+5.2 Experiência do jogador
+
+- Validação impede perda de pontos por campo vazio ou malformado.
+- Dicas têm confirmação de custo e releitura gratuita.
+- Erros recebem orientação pedagógica sem gabarito imediato.
+- Explicação completa após o caso ser encerrado.
+- Relógio justo e adaptado ao tamanho do desafio.
+- Layout utilizável em celular, tablet e desktop.
+- Design 2.1.0 no ar acrescenta animações e feedback visual, com opção de
+  movimento reduzido.
+
+5.3 Acessibilidade e inclusão
+
+- Navegação por teclado no fluxo principal.
+- Foco gerenciado em telas, explicações e diálogos.
+- Anúncios aria-live para feedback e tempo.
+- Alto contraste e movimento reduzido.
+- Aviso de JavaScript desativado.
+- Alvos de toque de 44 px.
+- axe-core sem violações nas páginas e diálogos testados.
+- Limitação: automação em Chromium; não substitui leitores de tela reais.
+
+5.4 Qualidade e manutenção
+
+- Regras separadas em módulos puros e testáveis.
+- 17 testes Node cobrem matemática, geração de 10.000 desafios, validação,
+  feedback, sessão, dicas, pontuação, relógio e pontuação máxima.
+- 16 testes E2E cobrem fluxo, teclado, tempo, responsividade, file:// e axe.
+- ESLint e Prettier aprovados.
+- CI configurado para main/develop e pull requests.
+- Comentários revisados em português para facilitar manutenção.
+
+5.5 Publicação e operação
+
+- Aplicação 100% estática, sem backend, build ou banco de dados.
+- Pode ser aberta por file:// ou publicada em qualquer servidor estático.
+- GitHub Pages publica a main a partir da raiz.
+- O develop é a área de integração, não a fonte publicada.
+- Produção atual: versão 2.1.0, commit 5d7b12a.
+- Develop na base analisada: 133c12b, versão 2.0.0, sem o design 2.1.0.
+- O commit deste relatório é posterior à base e contém somente documentação.
+- Não há tag Git nem release formal publicada.
+- O Pages pode manter cache por cerca de 10 minutos após uma publicação.
+
+5.6 Privacidade e dados
+
+- Não há login, backend, banco de dados, cookies próprios, localStorage,
+  sessionStorage ou envio de respostas para servidor.
+- O progresso vive apenas na memória da página e é perdido ao recarregar.
+- A hospedagem GitHub Pages pode registrar acessos conforme a política do
+  GitHub; o jogo não coleta dados pessoais.
+- O conteúdo é educativo e não substitui avaliação pedagógica externa.
+
+================================================================================
+6. VALIDAÇÃO REALIZADA
+================================================================================
+
+Última execução no develop, antes deste relatório:
+
+- npm run lint: aprovado.
+- npm run format:check: aprovado.
+- npm test: 17 testes Node aprovados.
+- npm run test:e2e: 16 testes E2E aprovados em Chromium.
+
+Cobertura funcional dos E2E:
+- carregamento por servidor e file://;
+- três missões e cinco desafios;
+- resultado com 1.400 pontos e reinício;
+- teclado;
+- dicas;
+- timer e timeout;
+- responsividade em 320, 390 e 760 px;
+- axe WCAG A/AA e foco.
+
+Verificação da produção:
+- package.json do site em 2.1.0;
+- js/app.js e css/responsive.css com os comentários novos;
+- js/ui/motion.js presente.
+
+Limitações da validação:
+- E2E executados em Chromium, com viewport emulada.
+- Não há teste em todos os navegadores, aparelhos físicos ou leitores de tela.
+- O conteúdo pedagógico não passou por validação de especialistas externos.
+
+================================================================================
+7. PENDÊNCIAS E RISCOS
+================================================================================
+
+1. Develop atrás da main
+   Na base deste relatório, o develop não tem o commit de design 5d7b12a. Antes
+   de continuar melhorias, recomenda-se integrar a main no develop com merge
+   normal.
+
+2. Publicação
+   Novas alterações no develop não aparecem no site até chegarem à main.
+   O fluxo esperado é: validar no develop, mesclar em main e aguardar o Pages.
+
+3. Versão e release
+   Não há tag Git nem release formal para 2.0.0 ou 2.1.0. Se houver necessidade
+   de histórico de entrega, criar tag e release em main.
+
+4. Cache do Pages
+   Após uma atualização da main, o site pode demorar alguns minutos para
+   refletir a mudança.
+
+5. Cobertura de testes
+   A suíte é boa para regressão funcional, mas não cobre todos os navegadores,
+   aparelhos e tecnologias assistivas.
+
+6. Persistência
+   O progresso não é salvo. Recarregar a página reinicia a partida.
+
+7. Divergência de versão
+   Desenvolvimento está em 2.0.0 e produção em 2.1.0 até a main ser integrada
+   ao develop.
+
+================================================================================
+8. RECOMENDAÇÕES
+================================================================================
+
+1. Integrar a main no develop:
+   git checkout develop
+   git merge origin/main
+
+2. Validar novamente após a integração:
+   npm run check
+   npm run test:e2e
+
+3. Para publicar novas melhorias:
+   - validar em develop;
+   - mesclar develop em main com merge normal;
+   - nunca usar force push;
+   - aguardar a atualização do GitHub Pages.
+
+4. Criar tag/release em main quando houver um marco de entrega:
+   - 2.0.0;
+   - 2.1.0;
+   - próximos lançamentos.
+
+5. Manter este relatório e docs/RELATORIO.md atualizados a cada release.
+
+================================================================================
+ANEXO A - COMMITS DESDE O MAIN ORIGINAL
+================================================================================
+
+Linha de base: f31e9ff (main original)
+Destino develop: 133c12b
+
+750a950  2026-12-05  samuel  chore(tooling): add lint, formatting and browser test setup
+eb77012  2026-12-05  samuel  ci(checks): run quality and browser suites on develop
+905ac3c  2026-12-05  samuel  merge: tooling e rede de segurança
+a5af935  2026-12-05  samuel  refactor(core): split game into modular core, state and UI layers
+05a2a0a  2026-12-05  samuel  merge: arquitetura modular
+33935e3  2026-12-05  samuel  feat(validation): block empty or malformed answers before scoring
+9adc573  2026-12-05  samuel  merge: validação de campos
+45a57fb  2026-12-05  samuel  feat(hints): confirm costs before revealing and keep revealed hints free
+6fca671  2026-12-05  samuel  merge: fluxo de dicas com confirmação
+8982ce5  2026-12-05  samuel  feat(feedback): guide errors by set region without revealing answers
+7d735de  2026-12-05  samuel  merge: feedback educativo por categoria
+58a9949  2026-12-05  samuel  feat(timer): give three-set challenges 90 seconds with visual and spoken warnings
+f249527  2026-12-05  samuel  merge: cronômetro adaptativo
+f503ba4  2026-12-05  samuel  style(responsive): split css into layers and adapt touch layouts to mobile
+bb75ee8  2026-12-05  samuel  merge: layout responsivo e css em camadas
+549943b  2026-12-05  samuel  feat(accessibility): move focus to headings and add wcag, noscript and forced-colors support
+87109b1  2026-12-05  samuel  merge: foco, wcag e suporte a alto contraste
+35c2047  2026-12-05  samuel  test(e2e): cobrir fluxo completo, teclado e compartilhar helpers
+7afd82d  2026-12-05  samuel  merge: testes e2e completos e teclado
+ca9878d  2026-12-05  samuel  docs(release): update readme and add architecture, validation and final report
+7f40d7f  2026-12-05  samuel  merge: documentação e relatório final
+403e41f  2026-12-05  samuel  docs(comentarios): revisar comentários em português
+133c12b  2026-12-05  samuel  merge: comentários revisados em português
+
+Commit de produção fora do develop:
+5d7b12a  2026-12-06  ArthurLAragao  feat(design): animar a abertura, acender regiões do Venn e revisar a tipografia
+
+================================================================================
+ANEXO B - ARQUIVOS ALTERADOS DO MAIN ORIGINAL ATÉ O DEVELOP
+================================================================================
+
+Configuração, ferramentas e publicação:
+- .editorconfig: padronização de charset, fim de linha e indentação.
+- .github/workflows/checks.yml: CI de qualidade e navegador.
+- .gitignore: exclusão de dependências, relatórios e artefatos.
+- .prettierignore: arquivos fora da formatação automática.
+- .prettierrc.json: regras do Prettier.
+- eslint.config.mjs: análise estática.
+- package.json: scripts, dependências de desenvolvimento e versão.
+- package-lock.json: versões travadas das dependências de desenvolvimento.
+- playwright.config.cjs: configuração dos testes E2E.
+
+Documentação e apresentação:
+- README.md: documentação principal reescrita.
+- CHANGELOG.md: histórico de versões.
+- docs/ARQUITETURA.md: arquitetura em camadas.
+- docs/VALIDACAO.md: comandos e escopo de validação.
+- docs/RELATORIO.md: relatório final com 10 seções.
+- docs/preview.png: captura real atualizada.
+
+Estrutura da página e estilos:
+- index.html: telas, scripts modulares e atributos de acessibilidade.
+- style.css: entrada das camadas CSS.
+- css/base.css: tokens, reset, componentes e alto contraste.
+- css/screens.css: início, manual e teoria.
+- css/game.css: jogo, diagrama, respostas, feedback e explicação.
+- css/results.css: relatório, diálogos e celebração.
+- css/responsive.css: breakpoints, toque e movimento reduzido.
+- script.js: removido; substituído pelos módulos em js/.
+
+Núcleo e dados:
+- js/core/math.js: regras matemáticas puras.
+- js/core/time.js: formatação de tempo.
+- js/core/challenge.js: geração dos desafios.
+- js/core/feedback.js: diagnóstico e mensagens educativas.
+- js/core/scoring.js: precisão, melhor missão e resumo.
+- js/data/content.js: missões, teoria e contextos.
+
+Estado, serviço e interface:
+- js/state/session.js: estado da investigação e transições.
+- js/services/clock.js: relógio baseado em timestamps.
+- js/ui/dom.js: seleção, escape, feedback e foco.
+- js/ui/dialogs.js: diálogos nativos de ajuda e dica.
+- js/ui/render.js: renderização das telas.
+- js/app.js: orquestração de eventos, telas, timer e sessão.
+
+Testes:
+- tests/core.test.cjs: unidade de matemática, tempo, desafios, feedback e conteúdo.
+- tests/game.test.cjs: integração de sessão, dicas, pontuação, relógio e resumo.
+- tests/e2e/accessibility.spec.js: axe WCAG e foco.
+- tests/e2e/full-flow.spec.js: partida completa e teclado.
+- tests/e2e/game-flow.spec.js: acerto, erro, validação e dicas.
+- tests/e2e/responsive.spec.js: 320, 390 e 760 px.
+- tests/e2e/smoke.spec.js: servidor e file://.
+- tests/e2e/timer.spec.js: 60/90 s, aviso e timeout.
+- tests/e2e/helpers.cjs: semente fixa e ações compartilhadas.
+- tests/server.cjs: servidor estático local.
+- tests/math.test.cjs: removido; cobertura incorporada a tests/core.test.cjs.
+
+================================================================================
+ANEXO C - ARQUIVOS DO DESIGN 2.1.0 (MAIN/PRODUÇÃO)
+================================================================================
+
+O commit 5d7b12a alterou 17 arquivos:
+- CHANGELOG.md: versão 2.1.0 e correções.
+- README.md: movimento, acessibilidade e nova estrutura.
+- docs/ARQUITETURA.md: camada de movimento.
+- docs/preview.png: captura atualizada.
+- index.html: carregamento de motion.js e ajustes visuais.
+- package.json: versão 2.1.0.
+- style.css: importação de css/motion.css.
+- css/base.css: tipografia, tokens e correções visuais.
+- css/screens.css: animação da abertura e tipografia.
+- css/game.css: diagrama, carimbos e interações.
+- css/results.css: carimbos e contadores.
+- css/responsive.css: ajustes para movimento reduzido e celular.
+- css/motion.css: novo arquivo de animações e microinterações.
+- js/app.js: integração da camada de movimento.
+- js/ui/dom.js: suporte às animações.
+- js/ui/render.js: marcações, regiões e contadores animados.
+- js/ui/motion.js: novo módulo de revelação, inclinação e contagem.
+
+================================================================================
+ANEXO D - COMANDOS E RESULTADOS
+================================================================================
+
+Comandos de qualidade:
+  npm run lint            ESLint
+  npm run format:check    Prettier
+  npm test                17 testes Node
+  npm run test:e2e        16 testes Playwright
+  npm run check           lint + formatação + testes Node
+
+Resultado da última execução:
+  ESLint: aprovado
+  Prettier: aprovado
+  Node: 17 aprovados, 0 falhas
+  E2E: 16 aprovados, 0 falhas
+  Tempo aproximado dos E2E: 10,3 s em 6 workers
+
+Referências:
+- docs/RELATORIO.md: relatório pedagógico e técnico completo.
+- docs/ARQUITETURA.md: organização e decisões.
+- docs/VALIDACAO.md: comandos e limitações.
+- README.md: uso, regras e publicação.
+
+================================================================================
+FIM DO RELATÓRIO
+================================================================================
